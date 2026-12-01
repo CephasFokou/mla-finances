@@ -12,6 +12,7 @@ import { useWithdrawalsQuery } from '../../features/withdrawals/hooks'
 import { formatAmountCell, formatDate, formatDateTime, formatPercent, personLabel } from '../../lib/format'
 import { useCountUp } from '../../lib/useCountUp'
 import styles from './DashboardPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const MONTH_KEYS = [
@@ -37,6 +38,8 @@ const amountFormatter = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 
  */
 export function DashboardPage() {
   const { t } = useTranslation()
+  const canAddContribution = useHasPermission('MANAGE_CONTRIBUTIONS')
+  const canAddExpense = useHasPermission('MANAGE_WITHDRAWALS')
   const [year, setYear] = useState(CURRENT_YEAR)
   const { data, isLoading, isError } = useLedgerSummaryQuery(year)
 
@@ -58,13 +61,17 @@ export function DashboardPage() {
               ))}
             </select>
           </label>
-          <Link to="/contributions/new" className={`${ui.btn} ${ui.btnPrimary}`}>
-            <Icon name="plus" size={15} />
-            {t('dashboard.actions.contribution')}
-          </Link>
-          <Link to="/withdrawals/new" className={`${ui.btn} ${ui.btnSecondary}`}>
-            {t('dashboard.actions.expense')}
-          </Link>
+          {canAddContribution && (
+            <Link to="/contributions/new" className={`${ui.btn} ${ui.btnPrimary}`}>
+              <Icon name="plus" size={15} />
+              {t('dashboard.actions.contribution')}
+            </Link>
+          )}
+          {canAddExpense && (
+            <Link to="/withdrawals/new" className={`${ui.btn} ${ui.btnSecondary}`}>
+              {t('dashboard.actions.expense')}
+            </Link>
+          )}
         </div>
       </header>
 

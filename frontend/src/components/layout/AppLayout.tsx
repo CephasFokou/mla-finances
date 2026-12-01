@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
+import { canAccess, type Section } from '../../app/access'
 import { useReminderAttentionQuery } from '../../features/reminders/hooks'
 import { useAuthStore } from '../../store/authStore'
 import { IccLogo } from '../brand/IccLogo'
@@ -9,6 +10,7 @@ import { Icon, type IconName } from '../ui/Icon'
 import styles from './AppLayout.module.scss'
 
 interface NavItem {
+  section: Section
   to: string
   label: string
   icon: IconName
@@ -26,7 +28,8 @@ export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const currentUser = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
-  const canRemind = useAuthStore((state) => state.user?.permissions.includes('SEND_REMINDERS') ?? false)
+  const permissions = currentUser?.permissions ?? []
+  const canRemind = canAccess(permissions, 'reminders')
   const { data: attention } = useReminderAttentionQuery(canRemind)
   const attentionCount = attention?.count ?? 0
 
@@ -35,18 +38,25 @@ export function AppLayout() {
     navigate('/login')
   }
 
-  const navItems: NavItem[] = [
-    { to: '/', label: t('nav.dashboard'), icon: 'grid' },
-    { to: '/contributions', label: t('nav.contributions'), icon: 'coins' },
-    { to: '/withdrawals', label: t('nav.withdrawals'), icon: 'out' },
-    { to: '/projects', label: t('nav.projects'), icon: 'folder' },
-    { to: '/members', label: t('nav.members'), icon: 'users' },
-    ...(canRemind ? [{ to: '/reminders', label: t('nav.reminders'), icon: 'repeat' as IconName }] : []),
-    { to: '/reports', label: t('nav.reports'), icon: 'file' },
-    { to: '/payment-transactions', label: t('nav.paymentTransactions'), icon: 'heart' },
-    { to: '/administration', label: t('nav.administration'), icon: 'gear' },
-    { to: '/media', label: t('nav.media'), icon: 'image' },
+  // Seuls les menus autorisés par les permissions de l'utilisateur sont affichés (app/access.ts).
+  const allNavItems: NavItem[] = [
+    { section: 'dashboard', to: '/', label: t('nav.dashboard'), icon: 'grid' },
+    { section: 'contributions', to: '/contributions', label: t('nav.contributions'), icon: 'coins' },
+    { section: 'withdrawals', to: '/withdrawals', label: t('nav.withdrawals'), icon: 'out' },
+    { section: 'projects', to: '/projects', label: t('nav.projects'), icon: 'folder' },
+    { section: 'members', to: '/members', label: t('nav.members'), icon: 'users' },
+    { section: 'reminders', to: '/reminders', label: t('nav.reminders'), icon: 'repeat' },
+    { section: 'reports', to: '/reports', label: t('nav.reports'), icon: 'file' },
+    {
+      section: 'paymentTransactions',
+      to: '/payment-transactions',
+      label: t('nav.paymentTransactions'),
+      icon: 'heart',
+    },
+    { section: 'administration', to: '/administration', label: t('nav.administration'), icon: 'gear' },
+    { section: 'media', to: '/media', label: t('nav.media'), icon: 'image' },
   ]
+  const navItems = allNavItems.filter((item) => canAccess(permissions, item.section))
 
   // Le titre de la barre supérieure suit la section courante (la plus longue correspondance).
   const currentLabel =

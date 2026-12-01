@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 
 import { useAuthStore } from '../store/authStore'
+import { useCanAccess, useFirstAccessiblePath, type Section } from './access'
 
 /**
  * RG-18 : protège tout l'arbre de routes back-office (monté au-dessus d'AppLayout dans
@@ -21,11 +22,8 @@ export function RequireAuth() {
 
 /**
  * Garde-fou côté client, en complément (jamais en remplacement) du @PreAuthorize systématique
- * côté backend, seul rempart réel (RG-18 : permissions toujours vérifiées côté serveur). N'est
- * posé ici que sur les sections dont l'accès à la simple LECTURE doit déjà être restreint
- * (Administration → gestion des utilisateurs) ; les autres modules restent visibles en lecture à
- * tout utilisateur connecté, leurs mutations étant de toute façon bloquées côté backend si la
- * permission manque.
+ * côté backend, seul rempart réel (RG-18 : permissions toujours vérifiées côté serveur). Exige UNE
+ * permission précise (pages de création, Administration → invitation).
  */
 export function RequirePermission({ permission, children }: { permission: string; children: ReactNode }) {
   const permissions = useAuthStore((state) => state.user?.permissions ?? [])
@@ -33,4 +31,19 @@ export function RequirePermission({ permission, children }: { permission: string
     return <Navigate to="/unauthorized" replace />
   }
   return <>{children}</>
+}
+
+/**
+ * Protège une section du back-office selon SECTION_ACCESS (app/access.ts) : même règle que le menu,
+ * pour qu'une URL tapée à la main ne contourne pas un menu masqué.
+ */
+export function RequireSection({ section, children }: { section: Section; children: ReactNode }) {
+  const allowed = useCanAccess(section)
+  const fallback = useFirstAccessiblePath()
+  if (allowed) return <>{children}</>
+  // Accueil sans le tableau de bord : on ouvre la première section autorisée.
+  if (section === 'dashboard' && fallback && fallback !== '/') {
+    return <Navigate to={fallback} replace />
+  }
+  return <Navigate to="/unauthorized" replace />
 }

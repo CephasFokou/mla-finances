@@ -16,6 +16,7 @@ import type {
 import { ApiError } from '../../lib/apiClient'
 import { formatDateTime, formatFcfa, formatMonthKeyWithYear, personLabel } from '../../lib/format'
 import styles from './PaymentTransactionsPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
 const STATUSES: PaymentTransactionStatus[] = ['PENDING', 'PROCESSING', 'CONFIRMED', 'FAILED', 'CANCELLED']
@@ -40,6 +41,7 @@ type PendingCancel = { transaction: PaymentTransactionResponse }
 // l'abandonner.
 export function PaymentTransactionsPage() {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_CONTRIBUTIONS')
   const [page, setPage] = useState(0)
   const [status, setStatus] = useState<PaymentTransactionStatus | ''>('')
 
@@ -274,7 +276,7 @@ export function PaymentTransactionsPage() {
                     </td>
                     <td className={`${ui.num} ${ui.cellMain}`}>{formatFcfa(transaction.amount)}</td>
                     <td>
-                      {transaction.status === 'PROCESSING' && (
+                      {canManage && transaction.status === 'PROCESSING' && (
                         <div className={styles.rowActions}>
                           {transaction.needsReview && (
                             <button
@@ -297,7 +299,7 @@ export function PaymentTransactionsPage() {
                           </button>
                         </div>
                       )}
-                      {transaction.status === 'PENDING' && (
+                      {canManage && transaction.status === 'PENDING' && (
                         <div className={styles.rowActions}>
                           <button
                             type="button"

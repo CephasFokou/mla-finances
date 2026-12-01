@@ -20,6 +20,7 @@ import { formatDate, formatDateTime, formatFcfa } from '../../lib/format'
 import { ProjectStatusPill } from './ProjectStatusPill'
 import styles from './ProjectDetailPage.module.scss'
 import { ProjectRemindersCard } from './ProjectRemindersCard'
+import { useHasPermission } from '../../store/authStore'
 
 type LifecycleAction = 'activate' | 'complete' | 'archive'
 
@@ -113,6 +114,7 @@ function NewOccurrenceForm({
 
 function OccurrencesCard({ project }: { project: { id: number; recurringSeriesId: string | null } }) {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const [isCreating, setIsCreating] = useState(false)
   const { data: occurrences } = useProjectOccurrencesQuery(project.recurringSeriesId)
 
@@ -143,7 +145,7 @@ function OccurrencesCard({ project }: { project: { id: number; recurringSeriesId
         </ul>
       )}
 
-      {!isCreating ? (
+      {!canManage ? null : !isCreating ? (
         <button
           type="button"
           className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
@@ -165,6 +167,7 @@ function OccurrencesCard({ project }: { project: { id: number; recurringSeriesId
 
 export function ProjectDetailPage() {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const params = useParams<{ id: string }>()
   const id = Number(params.id)
   const { data: project, isLoading, isError } = useProjectQuery(id)
@@ -262,7 +265,7 @@ export function ProjectDetailPage() {
         {!isEditing && (
           <div className={ui.actions}>
             <ProjectStatusPill status={project.status} />
-            {!isArchived && (
+            {canManage && !isArchived && (
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
@@ -272,7 +275,7 @@ export function ProjectDetailPage() {
                 {t('projects.detail.edit')}
               </button>
             )}
-            {project.status === 'DRAFT' && (
+            {canManage && project.status === 'DRAFT' && (
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
@@ -282,7 +285,7 @@ export function ProjectDetailPage() {
                 {t('projects.detail.activate')}
               </button>
             )}
-            {project.status === 'ACTIVE' && (
+            {canManage && project.status === 'ACTIVE' && (
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
@@ -292,7 +295,7 @@ export function ProjectDetailPage() {
                 {t('projects.detail.complete')}
               </button>
             )}
-            {!isArchived && (
+            {canManage && !isArchived && (
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm}`}
@@ -415,7 +418,7 @@ export function ProjectDetailPage() {
             </div>
           )}
 
-          <ProjectRemindersCard project={project} canEdit={!isArchived} />
+          <ProjectRemindersCard project={project} canEdit={canManage && !isArchived} />
 
           <OccurrencesCard project={project} />
         </div>

@@ -28,13 +28,12 @@ import { PaymentTransactionsPage } from '../pages/payment-transactions/PaymentTr
 import { MembersPage } from '../pages/members/MembersPage'
 import { TransferFormPage } from '../pages/transfers/TransferFormPage'
 import { RemindersPage } from '../pages/reminders/RemindersPage'
-import { RequireAuth, RequirePermission } from './guards'
+import { RequireAuth, RequirePermission, RequireSection } from './guards'
 
-// Squelette de routage : un module = un dossier sous src/pages, monté ici au fil de
-// l'implémentation (Contributions, Projets, Retraits, Rapports, Administration, Médias,
-// Authentification). RG-18 : tout l'arbre back-office est protégé par RequireAuth (voir
-// app/guards.tsx) ; Administration est en outre protégée par RequirePermission côté client (la
-// protection réelle reste @PreAuthorize côté backend).
+// Squelette de routage : un module = un dossier sous src/pages. RG-18 : tout l'arbre back-office est
+// protégé par RequireAuth ; chaque section l'est en plus par RequireSection (même règle que le menu,
+// app/access.ts) et chaque page de création par RequirePermission. La protection réelle reste
+// @PreAuthorize côté backend.
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/activate', element: <ActivateAccountPage /> },
@@ -48,18 +47,104 @@ export const router = createBrowserRouter([
         path: '/',
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          { path: 'contributions', element: <ContributionsListPage /> },
-          { path: 'contributions/new', element: <ContributionFormPage /> },
-          { path: 'contributions/:id', element: <ContributionDetailPage /> },
-          { path: 'projects', element: <ProjectsListPage /> },
-          { path: 'projects/new', element: <ProjectFormPage /> },
-          { path: 'projects/:id', element: <ProjectDetailPage /> },
-          { path: 'withdrawals', element: <WithdrawalsListPage /> },
-          { path: 'withdrawals/new', element: <WithdrawalFormPage /> },
-          { path: 'withdrawals/:id', element: <WithdrawalDetailPage /> },
-          { path: 'transfers/new', element: <TransferFormPage /> },
-          { path: 'members', element: <MembersPage /> },
+          {
+            index: true,
+            element: (
+              <RequireSection section="dashboard">
+                <DashboardPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'contributions',
+            element: (
+              <RequireSection section="contributions">
+                <ContributionsListPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'contributions/new',
+            element: (
+              <RequirePermission permission="MANAGE_CONTRIBUTIONS">
+                <ContributionFormPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'contributions/:id',
+            element: (
+              <RequireSection section="contributions">
+                <ContributionDetailPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'projects',
+            element: (
+              <RequireSection section="projects">
+                <ProjectsListPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'projects/new',
+            element: (
+              <RequirePermission permission="MANAGE_PROJECTS">
+                <ProjectFormPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'projects/:id',
+            element: (
+              <RequireSection section="projects">
+                <ProjectDetailPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'withdrawals',
+            element: (
+              <RequireSection section="withdrawals">
+                <WithdrawalsListPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'withdrawals/new',
+            element: (
+              <RequirePermission permission="MANAGE_WITHDRAWALS">
+                <WithdrawalFormPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'withdrawals/:id',
+            element: (
+              <RequireSection section="withdrawals">
+                <WithdrawalDetailPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'transfers/new',
+            element: (
+              <RequirePermission permission="VALIDATE_WITHDRAWALS">
+                <RequirePermission permission="MANAGE_WITHDRAWALS">
+                  <TransferFormPage />
+                </RequirePermission>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'members',
+            element: (
+              <RequireSection section="members">
+                <MembersPage />
+              </RequireSection>
+            ),
+          },
           {
             path: 'reminders',
             element: (
@@ -68,8 +153,22 @@ export const router = createBrowserRouter([
               </RequirePermission>
             ),
           },
-          { path: 'reports', element: <ReportsPage /> },
-          { path: 'payment-transactions', element: <PaymentTransactionsPage /> },
+          {
+            path: 'reports',
+            element: (
+              <RequireSection section="reports">
+                <ReportsPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'payment-transactions',
+            element: (
+              <RequireSection section="paymentTransactions">
+                <PaymentTransactionsPage />
+              </RequireSection>
+            ),
+          },
           {
             path: 'administration',
             element: (
@@ -86,10 +185,38 @@ export const router = createBrowserRouter([
               </RequirePermission>
             ),
           },
-          { path: 'media', element: <MediaPage /> },
-          { path: 'media/banners/new', element: <NewBannerPage /> },
-          { path: 'media/banners/order', element: <BannerOrderPage /> },
-          { path: 'media/visuals/new', element: <NewVisualPage /> },
+          {
+            path: 'media',
+            element: (
+              <RequirePermission permission="MANAGE_MEDIA">
+                <MediaPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'media/banners/new',
+            element: (
+              <RequirePermission permission="MANAGE_MEDIA">
+                <NewBannerPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'media/banners/order',
+            element: (
+              <RequirePermission permission="MANAGE_MEDIA">
+                <BannerOrderPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'media/visuals/new',
+            element: (
+              <RequirePermission permission="MANAGE_MEDIA">
+                <NewVisualPage />
+              </RequirePermission>
+            ),
+          },
           { path: 'unauthorized', element: <UnauthorizedPage /> },
         ],
       },
