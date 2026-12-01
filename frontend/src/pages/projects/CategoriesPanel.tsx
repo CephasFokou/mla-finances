@@ -12,10 +12,12 @@ import {
 import type { Category, CategoryInput } from '../../features/projects/types'
 import { ApiError } from '../../lib/apiClient'
 import styles from './ProjectsListPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 /** Ligne éditable en place : évite une page dédiée pour un objet aussi simple qu'une catégorie. */
 function CategoryRow({ category }: { category: Category }) {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState(category.name)
   const [description, setDescription] = useState(category.description ?? '')
@@ -88,23 +90,27 @@ function CategoryRow({ category }: { category: Category }) {
         </span>
       </td>
       <td className={styles.rowActions}>
-        <button
-          type="button"
-          className={ui.iconBtn}
-          aria-label={t('categories.edit')}
-          title={t('categories.edit')}
-          onClick={startEditing}
-        >
-          <Icon name="edit" size={14} />
-        </button>
-        <button
-          type="button"
-          className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-          disabled={toggleMutation.isPending}
-          onClick={() => void toggleMutation.mutateAsync(category.active)}
-        >
-          {category.active ? t('categories.deactivate') : t('categories.activate')}
-        </button>
+        {canManage && (
+          <>
+            <button
+              type="button"
+              className={ui.iconBtn}
+              aria-label={t('categories.edit')}
+              title={t('categories.edit')}
+              onClick={startEditing}
+            >
+              <Icon name="edit" size={14} />
+            </button>
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+              disabled={toggleMutation.isPending}
+              onClick={() => void toggleMutation.mutateAsync(category.active)}
+            >
+              {category.active ? t('categories.deactivate') : t('categories.activate')}
+            </button>
+          </>
+        )}
       </td>
     </tr>
   )
@@ -160,13 +166,14 @@ function NewCategoryForm({ onDone }: { onDone: () => void }) {
 
 export function CategoriesPanel() {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const { data: categories, isLoading, isError } = useCategoriesAdminQuery()
   const [isCreating, setIsCreating] = useState(false)
 
   return (
     <div>
       <div className={`${ui.actions} ${styles.panelActions}`}>
-        {!isCreating && (
+        {canManage && !isCreating && (
           <button
             type="button"
             className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}

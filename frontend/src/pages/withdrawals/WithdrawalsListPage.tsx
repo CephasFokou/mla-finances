@@ -34,6 +34,7 @@ export function WithdrawalsListPage() {
   const [nature, setNature] = useState('')
   const [selfApproved, setSelfApproved] = useState(false)
   const canTransfer = useHasPermission('MANAGE_WITHDRAWALS', 'VALIDATE_WITHDRAWALS')
+  const canCreate = useHasPermission('MANAGE_WITHDRAWALS')
 
   const activeFilters: WithdrawalFilters = {
     ...parseEnvelope(envelope),
@@ -93,10 +94,12 @@ export function WithdrawalsListPage() {
               {t('transfers.new')}
             </Link>
           )}
-          <Link to="/withdrawals/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
-            <Icon name="plus" strokeWidth={2.4} />
-            {t('withdrawals.new')}
-          </Link>
+          {canCreate && (
+            <Link to="/withdrawals/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+              <Icon name="plus" strokeWidth={2.4} />
+              {t('withdrawals.new')}
+            </Link>
+          )}
         </div>
       </header>
 

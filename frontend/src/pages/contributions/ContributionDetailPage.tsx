@@ -15,6 +15,7 @@ import { ApiError } from '../../lib/apiClient'
 import { formatDate, formatDateTime, formatFcfa, formatMonth, personLabel } from '../../lib/format'
 import { MovementPill } from './MovementPill'
 import styles from './ContributionDetailPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 export function ContributionDetailPage() {
   const { t } = useTranslation()
@@ -24,6 +25,7 @@ export function ContributionDetailPage() {
 
   const updateMutation = useUpdateContributionMutation(id)
   const cancelMutation = useCancelContributionMutation(id)
+  const canManage = useHasPermission('MANAGE_CONTRIBUTIONS')
   const projectBalance = useProjectBalanceQuery(contribution?.project?.id)
   const categoryBalance = useCategoryBalanceQuery(contribution?.category?.id)
   const balance = contribution?.project ? projectBalance.data : categoryBalance.data
@@ -99,7 +101,7 @@ export function ContributionDetailPage() {
 
   const isAdjustment = contribution.movementType === 'ADJUSTMENT'
   const isAlreadyCancelled = cancelMutation.isSuccess
-  const canAct = !isAdjustment && !isAlreadyCancelled
+  const canAct = canManage && !isAdjustment && !isAlreadyCancelled
   const envelopeName = contribution.project?.name ?? contribution.category?.name ?? '—'
   const donorName = contribution.anonymous
     ? t('contributions.anonymousLabel')

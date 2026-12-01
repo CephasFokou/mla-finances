@@ -17,6 +17,7 @@ import { INFLOW_NATURES, type MovementNature } from '../../features/ledger/types
 import { formatDate, formatMonth, formatSignedAmount, personLabel } from '../../lib/format'
 import { MovementPill } from './MovementPill'
 import styles from './ContributionsListPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
 const MOVEMENT_TYPES: MovementType[] = ['STANDARD', 'ADJUSTMENT', 'TRANSFER']
@@ -30,6 +31,7 @@ function parseEnvelope(value: string): Pick<ContributionFilters, 'projectId' | '
 
 export function ContributionsListPage() {
   const { t } = useTranslation()
+  const canCreate = useHasPermission('MANAGE_CONTRIBUTIONS')
   const [page, setPage] = useState(0)
   const [periodMonth, setPeriodMonth] = useState('')
   const [envelope, setEnvelope] = useState('')
@@ -91,10 +93,12 @@ export function ContributionsListPage() {
             <Icon name="download" />
             {t('contributions.export')}
           </button>
-          <Link to="/contributions/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
-            <Icon name="plus" strokeWidth={2.4} />
-            {t('contributions.new')}
-          </Link>
+          {canCreate && (
+            <Link to="/contributions/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+              <Icon name="plus" strokeWidth={2.4} />
+              {t('contributions.new')}
+            </Link>
+          )}
         </div>
       </header>
 

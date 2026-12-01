@@ -10,11 +10,13 @@ import { ActivitiesPanel } from './ActivitiesPanel'
 import { CategoriesPanel } from './CategoriesPanel'
 import { ProjectStatusPill } from './ProjectStatusPill'
 import styles from './ProjectsListPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 type Tab = 'projects' | 'categories' | 'activities'
 
 function ProjectsTable() {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const { data: projects, isLoading, isError } = useProjectsAdminQuery()
 
   return (
@@ -41,9 +43,11 @@ function ProjectsTable() {
           </div>
           <h4>{t('projects.empty')}</h4>
           <p>{t('projects.emptyHint')}</p>
-          <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
-            {t('projects.new')}
-          </Link>
+          {canManage && (
+            <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+              {t('projects.new')}
+            </Link>
+          )}
         </div>
       )}
       {!isLoading && !isError && !!projects?.length && (
@@ -102,6 +106,7 @@ function ProjectsTable() {
 
 export function ProjectsListPage() {
   const { t } = useTranslation()
+  const canManage = useHasPermission('MANAGE_PROJECTS')
   const [tab, setTab] = useState<Tab>('projects')
 
   return (
@@ -110,7 +115,7 @@ export function ProjectsListPage() {
         <div>
           <h1>{t('projects.title')}</h1>
         </div>
-        {tab === 'projects' && (
+        {tab === 'projects' && canManage && (
           <div className={ui.actions}>
             <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
               <Icon name="plus" strokeWidth={2.4} />

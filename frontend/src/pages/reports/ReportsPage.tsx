@@ -9,11 +9,13 @@ import { CollectionsPanel } from './CollectionsPanel'
 import { OverviewPanel } from './OverviewPanel'
 import { ProjectMonthlyPanel } from './ProjectMonthlyPanel'
 import styles from './ReportsPage.module.scss'
+import { useHasPermission } from '../../store/authStore'
 
 type Tab = 'calendar' | 'collections' | 'activities' | 'overview' | 'monthly' | 'audit'
 
 export function ReportsPage() {
   const { t } = useTranslation()
+  const canSeeAudit = useHasPermission('VIEW_AUDIT_LOG')
   const [tab, setTab] = useState<Tab>('calendar')
 
   const tabs: { key: Tab; label: string }[] = [
@@ -22,7 +24,7 @@ export function ReportsPage() {
     { key: 'activities', label: t('reports.tabs.activities') },
     { key: 'overview', label: t('reports.tabs.overview') },
     { key: 'monthly', label: t('reports.tabs.monthly') },
-    { key: 'audit', label: t('reports.tabs.audit') },
+    ...(canSeeAudit ? [{ key: 'audit' as Tab, label: t('reports.tabs.audit') }] : []),
   ]
 
   return (
@@ -54,7 +56,7 @@ export function ReportsPage() {
         {tab === 'activities' && <ActivitiesReportPanel />}
         {tab === 'overview' && <OverviewPanel />}
         {tab === 'monthly' && <ProjectMonthlyPanel />}
-        {tab === 'audit' && <AuditLogPanel />}
+        {tab === 'audit' && canSeeAudit && <AuditLogPanel />}
       </div>
     </section>
   )
