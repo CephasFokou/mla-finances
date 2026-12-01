@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { PersonPicker } from '../../components/ledger/PersonPicker'
 import { Icon } from '../../components/ui/Icon'
+import { InfoTip } from '../../components/ui/InfoTip'
 import ui from '../../components/ui/ui.module.scss'
 import { useActivitiesQuery } from '../../features/ledger/hooks'
 import { OUTFLOW_NATURES, type MovementNature } from '../../features/ledger/types'
@@ -38,7 +39,7 @@ const schema = z
     remark: z.string().optional(),
   })
   .refine((v) => (v.envelopeType === 'project' ? !!v.projectId : !!v.categoryId), {
-    message: 'Sélectionnez une collecte ou la caisse',
+    message: "Choisissez d'où sort l'argent",
     path: ['projectId'],
   })
   .refine((v) => v.mode === 'request' || (!!v.operationDate && v.operationDate <= today), {
@@ -138,7 +139,10 @@ export function WithdrawalFormPage() {
         <div className={ui.formGrid}>
           {canRecord && (
             <div className={`${ui.field} ${ui.span2}`}>
-              <span>{t('withdrawals.form.mode')}</span>
+              <span>
+                {t('withdrawals.form.mode')}
+                <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.modeHelp')}</InfoTip>
+              </span>
               <div className={ui.seg} role="group" aria-label={t('withdrawals.form.mode')}>
                 {segButton(
                   mode === 'record',
@@ -151,38 +155,40 @@ export function WithdrawalFormPage() {
                   t('withdrawals.form.modeRequest'),
                 )}
               </div>
-              <span className={ui.hint}>
-                {mode === 'record'
-                  ? t('withdrawals.form.modeRecordHint')
-                  : t('withdrawals.form.modeRequestHint')}
-              </span>
             </div>
           )}
 
           <div className={`${ui.field} ${ui.span2}`}>
-            <span>{t('withdrawals.form.envelope')}</span>
+            <span>
+              {t('withdrawals.form.envelope')}
+              <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.envelopeHelp')}</InfoTip>
+            </span>
             <div className={ui.seg} role="group" aria-label={t('withdrawals.form.envelope')}>
               {segButton(
                 envelopeType === 'category',
                 () => setValue('envelopeType', 'category'),
-                t('ledger.mainFundOption'),
+                t('withdrawals.form.envelopeMainFund'),
               )}
               {segButton(
                 envelopeType === 'project',
                 () => setValue('envelopeType', 'project'),
-                t('ledger.collectionOption'),
+                t('withdrawals.form.envelopeCollection'),
               )}
             </div>
-            <span className={ui.hint}>{t('ledger.envelopeHint')}</span>
           </div>
 
-          {envelopeType === 'project' ? (
+          {envelopeType === 'project' && (
             <label className={`${ui.field} ${ui.span2}`}>
-              {t('ledger.collection')}
+              <span>
+                {t('withdrawals.form.collection')}
+                <InfoTip label={t('withdrawals.form.helpLabel')}>
+                  {t('withdrawals.form.collectionHelp')}
+                </InfoTip>
+              </span>
               <select {...register('projectId')}>
                 <option value="">{t('withdrawals.form.selectPlaceholder')}</option>
-                {/* Ouvertes, puis clôturées avec un reste (ordre et filtre faits par le serveur, qui plafonne
-                    aussi la sortie sur une clôturée à ce reste). */}
+                {/* Ouvertes, puis clôturées avec un reste : ordre et filtre viennent du serveur, qui
+                    plafonne aussi la sortie sur une clôturée à ce reste. */}
                 {projects?.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.status === 'COMPLETED'
@@ -196,35 +202,71 @@ export function WithdrawalFormPage() {
               </select>
               {errors.projectId && <span className={ui.error}>{errors.projectId.message}</span>}
             </label>
-          ) : (
-            <>
-              <label className={ui.field}>
-                {t('withdrawals.form.category')}
-                <select {...register('categoryId')}>
-                  <option value="">{t('withdrawals.form.selectPlaceholder')}</option>
-                  {categories?.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={ui.field}>
-                {t('ledger.activity')}
-                <select {...register('activityId')}>
-                  <option value="">{t('ledger.noActivity')}</option>
-                  {activities?.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </>
+          )}
+
+          {/* Une seule caisse en pratique (Caisse MLA, choisie d'office) : le choix n'apparaît que s'il y en a plusieurs. */}
+          {envelopeType === 'category' && (categories?.length ?? 0) > 1 && (
+            <label className={`${ui.field} ${ui.span2}`}>
+              {t('withdrawals.form.category')}
+              <select {...register('categoryId')}>
+                <option value="">{t('withdrawals.form.selectPlaceholder')}</option>
+                {categories?.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+              {errors.projectId && <span className={ui.error}>{errors.projectId.message}</span>}
+            </label>
           )}
 
           <label className={ui.field}>
-            {t('ledger.nature')}
+            {t('withdrawals.form.amount')}
+            <input type="number" inputMode="decimal" min="0" step="1" {...register('amount')} />
+            {errors.amount && <span className={ui.error}>{t('withdrawals.form.amountError')}</span>}
+          </label>
+
+          {mode === 'record' ? (
+            <label className={ui.field}>
+              <span>
+                {t('withdrawals.form.operationDate')}
+                <InfoTip label={t('withdrawals.form.helpLabel')}>
+                  {t('withdrawals.form.operationDateHelp')}
+                </InfoTip>
+              </span>
+              <input type="date" max={today} {...register('operationDate')} />
+              {errors.operationDate && <span className={ui.error}>{errors.operationDate.message}</span>}
+            </label>
+          ) : (
+            <span />
+          )}
+
+          <label className={`${ui.field} ${ui.span2}`}>
+            <span>
+              {t('withdrawals.form.reason')}
+              <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.reasonHelp')}</InfoTip>
+            </span>
+            <textarea
+              rows={2}
+              placeholder={t('withdrawals.form.reasonPlaceholder')}
+              {...register('reason')}
+            />
+            {errors.reason && <span className={ui.error}>{t('withdrawals.form.reasonError')}</span>}
+          </label>
+
+          <label className={ui.field}>
+            <span>
+              {t('withdrawals.form.nature')}
+              <InfoTip label={t('withdrawals.form.helpLabel')}>
+                <span className={styles.helpList}>
+                  {OUTFLOW_NATURES.map((n) => (
+                    <span key={n}>
+                      <strong>{t(`nature.${n}`)}</strong> : {t(`withdrawals.form.natureHelp.${n}`)}
+                    </span>
+                  ))}
+                </span>
+              </InfoTip>
+            </span>
             <select {...register('nature')}>
               {OUTFLOW_NATURES.map((n) => (
                 <option key={n} value={n}>
@@ -234,56 +276,65 @@ export function WithdrawalFormPage() {
             </select>
           </label>
 
-          <label className={ui.field}>
-            {t('withdrawals.form.amount')}
-            <input type="number" inputMode="decimal" min="0" step="1" {...register('amount')} />
-            {errors.amount && <span className={ui.error}>{t('withdrawals.form.amountError')}</span>}
-          </label>
-
-          {mode === 'record' && (
-            <label className={ui.field}>
-              {t('withdrawals.form.operationDate')}
-              <input type="date" max={today} {...register('operationDate')} />
-              {errors.operationDate && <span className={ui.error}>{errors.operationDate.message}</span>}
-            </label>
-          )}
-
-          <label className={ui.field}>
-            {t('contributions.form.channel')}
-            <select {...register('paymentChannelId')}>
-              <option value="">{t('withdrawals.form.noChannel')}</option>
-              {channels?.map((channel) => (
-                <option key={channel.id} value={channel.id}>
-                  {channel.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className={`${ui.field} ${ui.span2}`}>
-            <span>{t('withdrawals.form.person')}</span>
+          <div className={ui.field}>
+            <span>
+              {t('withdrawals.form.person')}
+              <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.personHelp')}</InfoTip>
+            </span>
             <PersonPicker
               label={t('withdrawals.form.person')}
               registration={register('personId')}
               emptyLabel={t('withdrawals.form.noPerson')}
             />
           </div>
-
-          <label className={`${ui.field} ${ui.span2}`}>
-            {t('withdrawals.form.reason')}
-            <textarea
-              rows={2}
-              placeholder={t('withdrawals.form.reasonPlaceholder')}
-              {...register('reason')}
-            />
-            {errors.reason && <span className={ui.error}>{t('withdrawals.form.reasonError')}</span>}
-          </label>
-
-          <label className={`${ui.field} ${ui.span2}`}>
-            {t('ledger.remark')}
-            <input placeholder={t('ledger.remarkPlaceholder')} {...register('remark')} />
-          </label>
         </div>
+
+        <details className={styles.more}>
+          <summary>{t('withdrawals.form.moreDetails')}</summary>
+          <div className={ui.formGrid}>
+            <label className={ui.field}>
+              <span>
+                {t('withdrawals.form.channel')}
+                <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.channelHelp')}</InfoTip>
+              </span>
+              <select {...register('paymentChannelId')}>
+                <option value="">{t('withdrawals.form.noChannel')}</option>
+                {channels?.map((channel) => (
+                  <option key={channel.id} value={channel.id}>
+                    {channel.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {envelopeType === 'category' && (
+              <label className={ui.field}>
+                <span>
+                  {t('withdrawals.form.activity')}
+                  <InfoTip label={t('withdrawals.form.helpLabel')}>
+                    {t('withdrawals.form.activityHelp')}
+                  </InfoTip>
+                </span>
+                <select {...register('activityId')}>
+                  <option value="">{t('ledger.noActivity')}</option>
+                  {activities?.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <label className={`${ui.field} ${ui.span2}`}>
+              <span>
+                {t('withdrawals.form.remark')}
+                <InfoTip label={t('withdrawals.form.helpLabel')}>{t('withdrawals.form.remarkHelp')}</InfoTip>
+              </span>
+              <input placeholder={t('ledger.remarkPlaceholder')} {...register('remark')} />
+            </label>
+          </div>
+        </details>
 
         <div className={`${ui.banner} ${ui.bannerNavy}`}>
           <Icon name="clock" size={17} />
