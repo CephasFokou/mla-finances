@@ -129,7 +129,7 @@
       "amount": "Amount",
       "otherAmount": "Other amount (FCFA)",
       "otherAmountPlaceholder": "e.g. 3,000",
-      "name": "Your name",
+      "name": "Your name, or the name of the person you are giving for",
       "namePlaceholder": "First and last name",
       "anonymous": "Give anonymously",
       "manualNote": "After sending, make your payment through the chosen channel and quote the gift reference. The secretariat confirms receipt, then your gift is added to the total.",
@@ -141,7 +141,7 @@
       "submitting": "Registering…",
       "pay": "Pay {{amount}}",
       "paying": "Sending the request…",
-      "nameRequired": "Enter your name, or tick “Give anonymously”.",
+      "nameRequired": "Enter the donor's name, or tick “Give anonymously”.",
       "amountRequired": "Enter an amount greater than 0.",
       "error": "The gift couldn't be registered. Check your connection and try again.",
       "successTitle": "Thank you, your gift is registered.",
@@ -161,7 +161,7 @@
       "done": "Done",
       "monthlyOption": "Give my monthly contribution (any amount)",
       "monthlyOptionSub": "MLA fund — leaders and members",
-      "nameHint": "Your name only appears on your receipt: it is never shown on the site.",
+      "nameHint": "Giving for someone else (for example cash you received)? Enter their name, not yours: they will be recorded as the donor. The name only appears on the receipt, never on the site.",
       "paidTitleNamed": "Thank you {{name}}, your gift has been received."
     },
     "payment": {
