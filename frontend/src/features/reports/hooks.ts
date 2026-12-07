@@ -31,3 +31,7 @@ export function useAuditLogQuery(filters: AuditLogFilters) {
     placeholderData: (previous) => previous,
   })
 }
+
+export function useCashPositionQuery() {
+  return useQuery({ queryKey: ['reports', 'cash-position'], queryFn: reportsApi.cashPosition })
+}

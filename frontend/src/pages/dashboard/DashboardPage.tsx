@@ -11,7 +11,9 @@ import type { LedgerSummary } from '../../features/ledger/types'
 import { useWithdrawalsQuery } from '../../features/withdrawals/hooks'
 import { formatAmountCell, formatDate, formatDateTime, formatPercent, personLabel } from '../../lib/format'
 import { useCountUp } from '../../lib/useCountUp'
+import { CashPositionPanel } from './CashPositionPanel'
 import styles from './DashboardPage.module.scss'
+import { WithdrawalHistoryPanel } from './WithdrawalHistoryPanel'
 import { useHasPermission } from '../../store/authStore'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -82,7 +84,9 @@ export function DashboardPage() {
         </div>
       )}
       {isLoading && <div className={ui.skel} style={{ height: 300 }} />}
+      <CashPositionPanel />
       {data && <SummaryView key={year} data={data} year={year} />}
+      <WithdrawalHistoryPanel />
     </section>
   )
 }

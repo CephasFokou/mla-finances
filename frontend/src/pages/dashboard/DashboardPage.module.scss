@@ -362,3 +362,16 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     stroke-dashoffset: 0;
   }
 }
+
+.cashTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin-bottom: var(--space-4);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
