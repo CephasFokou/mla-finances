@@ -314,6 +314,11 @@ public class PaymentTransactionService {
      * seule base du nom, trop ambigu (voir DonorRepository). En mode en ligne, le numéro payeur
      * sert de contact de repli. Sans nom ni contact (don anonyme), aucun Donor n'est créé. Un don
      * déjà rattaché à un membre (lien « Participer maintenant » d'une relance de collecte) lui reste.
+     *
+     * Don fait pour quelqu'un d'autre : si le nom saisi ne correspond pas au donateur trouvé par le
+     * contact (ex. Arielle saisit avec son numéro les dons en espèces de Pierette, Pauline…), le
+     * contact est celui de la personne qui saisit, pas du donateur : on crée un donateur à ce nom,
+     * sans contact, au lieu d'attribuer le don à la personne qui saisit.
      */
     private Donor resolveDonor(PaymentTransaction transaction) {
         if (transaction.getDonor() != null) {
@@ -336,18 +341,23 @@ public class PaymentTransactionService {
             Optional<Donor> existing = trimmed.contains("@")
                 ? donorRepository.findByEmailIgnoreCase(trimmed)
                 : donorRepository.findByPhone(trimmed);
-            if (existing.isPresent()) {
+            if (existing.isPresent() && (!hasName || DonorNames.sameDonor(name, existing.get()))) {
                 return existing.get();
             }
-            if (!trimmed.contains("@")) {
+            Optional<Donor> member = Optional.empty();
+            if (existing.isEmpty() && !trimmed.contains("@")) {
                 // Numéro payeur d'un membre actif saisi sous une autre forme (699… / 237699…) : rattaché au membre,
                 // ce qui clôt sa relance de collecte (cadrage Relances §6 bis).
-                Optional<Donor> member = donorRepository.findByMemberRoleIsNotNullAndMemberStatus(MemberStatus.ACTIVE).stream()
+                member = donorRepository.findByMemberRoleIsNotNullAndMemberStatus(MemberStatus.ACTIVE).stream()
                     .filter(d -> WhatsAppChannel.sameNumber(d.getPhone(), trimmed))
                     .findFirst();
-                if (member.isPresent()) {
+                if (member.isPresent() && (!hasName || DonorNames.sameDonor(name, member.get()))) {
                     return member.get();
                 }
+            }
+            if (existing.isPresent() || member.isPresent()) {
+                // Le contact appartient à quelqu'un d'autre que le donateur nommé : don fait pour autrui.
+                return donorRepository.save(Donor.builder().fullName(name.trim()).build());
             }
         }
 
