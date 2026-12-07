@@ -363,15 +363,119 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
-.cashTotals {
+// « Combien reste-t-il ? » : une ligne par caisse, le détail s'ouvre au clic.
+.boxes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+
+  > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.box {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 14px var(--space-4);
+    min-height: 52px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    strong {
+      margin-left: auto;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    svg {
+      color: var(--color-ink-soft);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+  }
+
+  &[open] summary {
+    background: var(--color-surface-2);
+
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.boxName {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-  margin-bottom: var(--space-4);
+  gap: 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.boxNeg {
+  color: var(--color-red);
+}
+
+.boxDetail {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
 
   > div {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 6px 0;
+    font-size: 0.92rem;
+  }
+
+  dt {
+    color: var(--color-ink-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.boxFree {
+  border-top: 1px dashed var(--color-border);
+  font-weight: 700;
+}
+
+.boxLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.boxTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4) 0;
+
+  span {
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
   }
 }

@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { contributionsApi } from '../../features/contributions/api'
-import { useContributionsQuery } from '../../features/contributions/hooks'
-import type { ContributionFilters, MovementType } from '../../features/contributions/types'
+import { useContributionsQuery, useContributionsSummaryQuery } from '../../features/contributions/hooks'
+import type {
+  ContributionFilters,
+  ContributionOrigin,
+  MovementType,
+} from '../../features/contributions/types'
 import {
   useCategoriesQuery,
   usePaymentChannelsQuery,
@@ -14,13 +18,14 @@ import {
 } from '../../features/reference-data/hooks'
 import { downloadTextFile } from '../../lib/download'
 import { INFLOW_NATURES, type MovementNature } from '../../features/ledger/types'
-import { formatDate, formatMonth, formatSignedAmount, personLabel } from '../../lib/format'
+import { formatDate, formatFcfa, formatMonth, formatSignedAmount, personLabel } from '../../lib/format'
 import { MovementPill } from './MovementPill'
 import styles from './ContributionsListPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
 const MOVEMENT_TYPES: MovementType[] = ['STANDARD', 'ADJUSTMENT', 'TRANSFER']
+const ORIGINS: ContributionOrigin[] = ['ONLINE', 'DIRECT']
 
 // Le sélecteur « Enveloppe » fusionne projets et catégories : la valeur encode le type ("p:12" / "c:3").
 function parseEnvelope(value: string): Pick<ContributionFilters, 'projectId' | 'categoryId'> {
@@ -34,7 +39,19 @@ export function ContributionsListPage() {
   const canCreate = useHasPermission('MANAGE_CONTRIBUTIONS')
   const [page, setPage] = useState(0)
   const [periodMonth, setPeriodMonth] = useState('')
-  const [envelope, setEnvelope] = useState('')
+  // Arrivée depuis l'accueil (« Voir les dons ») : ?projectId=, ?categoryId=, ?origin=.
+  const [params] = useSearchParams()
+  const [envelope, setEnvelope] = useState(() =>
+    params.get('projectId')
+      ? `p:${params.get('projectId')}`
+      : params.get('categoryId')
+        ? `c:${params.get('categoryId')}`
+        : '',
+  )
+  const [origin, setOrigin] = useState(() => {
+    const o = params.get('origin')
+    return o === 'ONLINE' || o === 'DIRECT' ? o : ''
+  })
   const [channelId, setChannelId] = useState('')
   const [movementType, setMovementType] = useState('')
   const [nature, setNature] = useState('')
@@ -45,6 +62,7 @@ export function ContributionsListPage() {
     paymentChannelId: channelId ? Number(channelId) : undefined,
     movementType: (movementType || undefined) as MovementType | undefined,
     nature: (nature || undefined) as MovementNature | undefined,
+    origin: (origin || undefined) as ContributionOrigin | undefined,
   }
   const { data, isLoading, isError, isFetching } = useContributionsQuery({
     ...activeFilters,
@@ -52,11 +70,12 @@ export function ContributionsListPage() {
     size: PAGE_SIZE,
     sort: 'transactionDate,desc',
   })
+  const { data: summary } = useContributionsSummaryQuery(activeFilters)
   const { data: projects } = useProjectsQuery()
   const { data: categories } = useCategoriesQuery()
   const { data: channels } = usePaymentChannelsQuery()
 
-  const hasFilters = !!(periodMonth || envelope || channelId || movementType || nature)
+  const hasFilters = !!(periodMonth || envelope || channelId || movementType || nature || origin)
 
   const setFilter = (setter: (value: string) => void) => (value: string) => {
     setPage(0)
@@ -70,6 +89,7 @@ export function ContributionsListPage() {
     setChannelId('')
     setMovementType('')
     setNature('')
+    setOrigin('')
   }
 
   const handleExport = async () => {
@@ -105,14 +125,6 @@ export function ContributionsListPage() {
       <div className={styles.toolbar}>
         <label className={styles.filter}>
           <Icon name="filter" size={12} />
-          <span>{t('contributions.filters.period')}</span>
-          <input
-            type="month"
-            value={periodMonth}
-            onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
-          />
-        </label>
-        <label className={styles.filter}>
           <span>{t('contributions.filters.envelope')}</span>
           <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
             <option value="">{t('contributions.filters.all')}</option>
@@ -135,6 +147,27 @@ export function ContributionsListPage() {
               </optgroup>
             )}
           </select>
+        </label>
+        <div className={styles.segmented} role="group" aria-label={t('contributions.origin.label')}>
+          {['', ...ORIGINS].map((o) => (
+            <button
+              key={o || 'all'}
+              type="button"
+              aria-pressed={origin === o}
+              className={origin === o ? styles.segOn : undefined}
+              onClick={() => setFilter(setOrigin)(o)}
+            >
+              {o ? t(`contributions.origin.${o}`) : t('contributions.origin.all')}
+            </button>
+          ))}
+        </div>
+        <label className={styles.filter}>
+          <span>{t('contributions.filters.period')}</span>
+          <input
+            type="month"
+            value={periodMonth}
+            onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
+          />
         </label>
         <label className={styles.filter}>
           <span>{t('contributions.filters.channel')}</span>
@@ -175,6 +208,23 @@ export function ContributionsListPage() {
           </button>
         )}
       </div>
+
+      {summary && (
+        <div className={styles.totals} aria-live="polite">
+          <div>
+            <span>{t('contributions.totals.total', { count: summary.count })}</span>
+            <strong>{formatFcfa(summary.total)}</strong>
+          </div>
+          <div>
+            <span>{t('contributions.totals.online', { count: summary.onlineCount })}</span>
+            <strong>{formatFcfa(summary.onlineTotal)}</strong>
+          </div>
+          <div>
+            <span>{t('contributions.totals.direct', { count: summary.directCount })}</span>
+            <strong>{formatFcfa(summary.directTotal)}</strong>
+          </div>
+        </div>
+      )}
 
       <div className={`${ui.card} ${ui.cardFlush}`}>
         {isLoading && (
@@ -252,7 +302,14 @@ export function ContributionsListPage() {
                             : t('contributions.envelopeType.category')}
                         </div>
                       </td>
-                      <td>{contribution.paymentChannel.label}</td>
+                      <td>
+                        <span
+                          className={`${ui.pill} ${contribution.origin === 'ONLINE' ? ui.pillGreen : ui.pillGrey}`}
+                        >
+                          {t(`contributions.origin.${contribution.origin}`)}
+                        </span>
+                        <div className={ui.cellSub}>{contribution.paymentChannel.label}</div>
+                      </td>
                       <td>
                         {formatMonth(contribution.periodMonth)}
                         <div className={ui.cellSub}>{t(`nature.${contribution.nature}`)}</div>

@@ -2,14 +2,13 @@ package org.mla.finance.service;
 
 import lombok.RequiredArgsConstructor;
 import org.mla.finance.domain.Contribution;
+import org.mla.finance.domain.ContributionOrigin;
 import org.mla.finance.domain.DonationCategory;
-import org.mla.finance.domain.PaymentTransaction;
 import org.mla.finance.domain.PayoutStatus;
 import org.mla.finance.domain.Project;
 import org.mla.finance.domain.ProjectStatus;
 import org.mla.finance.domain.Withdrawal;
 import org.mla.finance.domain.WithdrawalStatus;
-import org.mla.finance.payment.pawapay.PawaPayProvider;
 import org.mla.finance.repository.ContributionRepository;
 import org.mla.finance.repository.DonationCategoryRepository;
 import org.mla.finance.repository.MobileMoneyFeeRepository;
@@ -62,7 +61,7 @@ public class CashPositionService {
 
         for (Contribution c : contributionRepository.findAllForReports()) {
             Sums s = sums.computeIfAbsent(key(c.getProject(), c.getCategory()), k -> new Sums());
-            if (paidOnline(c)) {
+            if (ContributionOrigin.of(c) == ContributionOrigin.ONLINE) {
                 s.online = s.online.add(c.getAmount());
             } else {
                 s.manual = s.manual.add(c.getAmount());
@@ -126,12 +125,4 @@ public class CashPositionService {
         return project != null ? new Key(EnvelopeType.PROJECT, project.getId()) : new Key(EnvelopeType.CATEGORY, category.getId());
     }
 
-    /** Payé en ligne : don confirmé par PawaPay ; l'annulation d'un tel don suit le même circuit. */
-    private static boolean paidOnline(Contribution c) {
-        PaymentTransaction tx = c.getPaymentTransaction();
-        if (tx == null && c.getAdjustsContribution() != null) {
-            tx = c.getAdjustsContribution().getPaymentTransaction();
-        }
-        return tx != null && PawaPayProvider.CODE.equals(tx.getProvider()) && tx.getDepositId() != null;
-    }
 }
