@@ -23,6 +23,15 @@ export function useContributionsQuery(filters: ContributionFilters) {
   })
 }
 
+/** Totaux du filtre courant ; la clé commence par 'contributions' pour suivre les invalidations. */
+export function useContributionsSummaryQuery(filters: ContributionFilters) {
+  return useQuery({
+    queryKey: ['contributions', 'summary', filters] as const,
+    queryFn: () => contributionsApi.summary(filters),
+    placeholderData: (previous) => previous,
+  })
+}
+
 export function useContributionQuery(id: number) {
   return useQuery({
     queryKey: KEYS.detail(id),

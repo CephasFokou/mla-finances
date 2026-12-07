@@ -5,6 +5,7 @@ import type {
   ContributionCreateInput,
   ContributionFilters,
   ContributionResponse,
+  ContributionSummary,
   ContributionUpdateInput,
   PageResponse,
 } from './types'
@@ -23,6 +24,9 @@ function toQueryString(filters: ContributionFilters): string {
 export const contributionsApi = {
   list: (filters: ContributionFilters) =>
     apiClient.get<PageResponse<ContributionResponse>>(`/contributions${toQueryString(filters)}`),
+
+  summary: (filters: ContributionFilters) =>
+    apiClient.get<ContributionSummary>(`/contributions/summary${toQueryString(filters)}`),
 
   get: (id: number) => apiClient.get<ContributionResponse>(`/contributions/${id}`),
 

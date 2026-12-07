@@ -68,3 +68,69 @@
   font-size: 0.9rem;
   color: var(--color-ink-soft);
 }
+
+// « Tout / En ligne / En direct » : trois boutons collés, l'actif est plein.
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    background: transparent;
+    border: none;
+    padding: 6px 14px;
+    min-height: 36px;
+    cursor: pointer;
+  }
+
+  button + button {
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+.segOn {
+  background: var(--color-accent) !important;
+  color: #fff !important;
+}
+
+// Totaux du filtre : trois chiffres côte à côte, empilés sur téléphone.
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  > div {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: var(--color-ink-soft);
+  }
+
+  strong {
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  > div:first-child strong {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}

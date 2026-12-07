@@ -1,6 +1,7 @@
 package org.mla.finance.web.dto;
 
 import org.mla.finance.domain.Contribution;
+import org.mla.finance.domain.ContributionOrigin;
 import org.mla.finance.domain.MovementNature;
 import org.mla.finance.domain.MovementType;
 
@@ -27,6 +28,7 @@ public record ContributionResponse(
     String reference,
     String notes,
     Long adjustsContributionId,
+    ContributionOrigin origin,
     Instant createdAt
 ) {
     public static ContributionResponse from(Contribution c) {
@@ -48,6 +50,7 @@ public record ContributionResponse(
             c.getReference(),
             c.getNotes(),
             c.getAdjustsContribution() != null ? c.getAdjustsContribution().getId() : null,
+            ContributionOrigin.of(c),
             c.getCreatedAt()
         );
     }

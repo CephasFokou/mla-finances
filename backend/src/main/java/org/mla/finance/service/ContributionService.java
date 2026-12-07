@@ -6,6 +6,7 @@ import org.mla.finance.reminder.ContributionRecordedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.mla.finance.domain.Activity;
 import org.mla.finance.domain.Contribution;
+import org.mla.finance.domain.ContributionOrigin;
 import org.mla.finance.domain.MovementNature;
 import org.mla.finance.domain.MovementType;
 import org.mla.finance.domain.PaymentChannel;
@@ -15,6 +16,7 @@ import org.mla.finance.repository.ContributionRepository;
 import org.mla.finance.web.dto.CancelRequest;
 import org.mla.finance.web.dto.ContributionRequest;
 import org.mla.finance.web.dto.ContributionResponse;
+import org.mla.finance.web.dto.ContributionSummaryResponse;
 import org.mla.finance.web.dto.ContributionUpdateRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +24,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -51,6 +54,26 @@ public class ContributionService {
     @Transactional(readOnly = true)
     public List<Contribution> searchAll(ContributionFilter filter) {
         return contributionRepository.findAll(ContributionSpecifications.matching(filter), EXPORT_SORT);
+    }
+
+    /** Totaux du filtre (toutes pages confondues), en ligne / en direct. */
+    @Transactional(readOnly = true)
+    public ContributionSummaryResponse summary(ContributionFilter filter) {
+        long onlineCount = 0;
+        long directCount = 0;
+        BigDecimal online = BigDecimal.ZERO;
+        BigDecimal direct = BigDecimal.ZERO;
+        for (Contribution c : contributionRepository.findAll(ContributionSpecifications.matching(filter))) {
+            if (ContributionOrigin.of(c) == ContributionOrigin.ONLINE) {
+                onlineCount++;
+                online = online.add(c.getAmount());
+            } else {
+                directCount++;
+                direct = direct.add(c.getAmount());
+            }
+        }
+        return new ContributionSummaryResponse(onlineCount + directCount, online.add(direct),
+            onlineCount, online, directCount, direct);
     }
 
     @Transactional(readOnly = true)

@@ -114,21 +114,17 @@
       "empty": "Aucun mouvement pour l'instant."
     },
     "cash": {
-      "title": "Argent disponible aujourd'hui",
-      "help": "Aide",
-      "helpText": "Mobile Money : l'argent payé en ligne sur l'application. Espèces et autres : l'argent remis en main propre (par exemple à Priscille) ou noté à la main. On a déjà retiré les sorties faites.",
-      "asOf": "Mis à jour le {{date}}",
+      "title": "Combien reste-t-il ?",
+      "asOf": "Au {{date}}",
       "error": "Impossible d'afficher les montants pour le moment.",
-      "total": "Total disponible",
-      "online": "Mobile Money",
-      "manual": "Espèces et autres",
-      "pending": "À sortir bientôt",
-      "envelope": "Caisse",
-      "balance": "Disponible",
-      "totalRow": "Total",
-      "note": "« À sortir bientôt » : sorties demandées mais pas encore faites. Elles ne sont pas encore retirées du disponible.",
-      "momoBalance": "Le compte Mobile Money du MLA contient en ce moment {{amount}}.",
-      "momoGap": "Différence avec l'application : {{gap}}, à vérifier.",
+      "total": "Total, toutes caisses",
+      "tapHint": "Touchez une caisse pour voir d'où vient l'argent et la liste de ses dons.",
+      "online": "dont arrivé en ligne (site)",
+      "manual": "dont arrivé en direct (espèces, dépôts)",
+      "pending": "Sorties validées, pas encore payées",
+      "free": "Reste libre après ces sorties",
+      "seeDonations": "Voir les dons",
+      "seeProject": "Voir la collecte",
       "status": {
         "COMPLETED": "clôturée",
         "ARCHIVED": "archivée",
@@ -180,7 +176,7 @@
     },
     "filters": {
       "period": "Période",
-      "envelope": "Enveloppe",
+      "envelope": "Collecte ou caisse",
       "channel": "Canal",
       "movement": "Statut",
       "all": "Toutes",
@@ -254,7 +250,21 @@
       "created": "Contribution créée",
       "adjustmentCreated": "Écriture d'ajustement créée"
     },
-    "anonymous": "Anonyme"
+    "anonymous": "Anonyme",
+    "origin": {
+      "label": "Origine des dons",
+      "all": "Tout",
+      "ONLINE": "En ligne",
+      "DIRECT": "En direct"
+    },
+    "totals": {
+      "total_one": "{{count}} don au total",
+      "total_other": "{{count}} dons au total",
+      "online_one": "dont {{count}} en ligne",
+      "online_other": "dont {{count}} en ligne",
+      "direct_one": "dont {{count}} en direct",
+      "direct_other": "dont {{count}} en direct"
+    }
   },
   "projects": {
     "title": "Projets & catégories",

@@ -42,6 +42,8 @@ export interface ContributionResponse {
   reference: string | null
   notes: string | null
   adjustsContributionId: number | null
+  /** ONLINE = payé sur le site (Mobile Money) ; DIRECT = remis en main propre ou saisi à la main. */
+  origin: ContributionOrigin
   createdAt: string
 }
 
@@ -53,6 +55,18 @@ export interface PageResponse<T> {
   size: number
 }
 
+export type ContributionOrigin = 'ONLINE' | 'DIRECT'
+
+/** Totaux des dons qui répondent au filtre, toutes pages confondues. */
+export interface ContributionSummary {
+  count: number
+  total: number
+  onlineCount: number
+  onlineTotal: number
+  directCount: number
+  directTotal: number
+}
+
 export interface ContributionFilters {
   projectId?: number
   categoryId?: number
@@ -61,6 +75,7 @@ export interface ContributionFilters {
   movementType?: MovementType
   nature?: MovementNature
   activityId?: number
+  origin?: ContributionOrigin
   anonymous?: boolean
   periodMonth?: string // "YYYY-MM"
   dateFrom?: string
