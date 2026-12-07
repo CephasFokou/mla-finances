@@ -1,9 +1,11 @@
 package org.mla.finance.web;
 
 import lombok.RequiredArgsConstructor;
+import org.mla.finance.service.CashPositionService;
 import org.mla.finance.service.AuditLogFilter;
 import org.mla.finance.service.LedgerReportsService;
 import org.mla.finance.service.ReportsService;
+import org.mla.finance.web.dto.CashPositionResponse;
 import org.mla.finance.web.dto.LedgerReports;
 import org.mla.finance.web.dto.AuditLogResponse;
 import org.mla.finance.web.dto.ProjectMonthlyReportResponse;
@@ -28,8 +30,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReportsController {
 
+    private final CashPositionService cashPositionService;
     private final ReportsService reportsService;
     private final LedgerReportsService ledgerReportsService;
+
+    /** Tableau de bord : combien y a-t-il dans chaque caisse, en ligne et en manuel. */
+    @GetMapping("/cash-position")
+    public CashPositionResponse cashPosition() {
+        return cashPositionService.position();
+    }
 
     /** Onglet « Synthèse » du fichier de suivi (année courante par défaut). */
     @GetMapping("/summary")

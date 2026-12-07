@@ -110,7 +110,7 @@
       "done": "Terminer",
       "monthlyOption": "Donner ma contribution mensuelle (montant libre)",
       "monthlyOptionSub": "Caisse du MLA — responsables et membres",
-      "nameHint": "Don pour quelqu'un d'autre (par exemple de l'argent reçu en espèces) ? Indiquez son nom à lui, pas le vôtre : c'est lui qui sera noté comme donateur. Le nom figure seulement sur le reçu, jamais sur le site.",
+      "nameHint": "Don pour quelqu'un d'autre ? Indiquez son nom.",
       "paidTitleNamed": "Merci {{name}}, votre don a été reçu."
     },
     "period": "{{from}} à {{to}}",

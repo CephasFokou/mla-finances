@@ -56,3 +56,29 @@ export interface AuditLogFilters {
   size?: number
   sort?: string
 }
+
+/** « Combien y a-t-il dans les caisses ? » : solde de chaque enveloppe, en ligne et en manuel. */
+export interface CashPositionRow {
+  type: 'CATEGORY' | 'PROJECT'
+  id: number
+  name: string
+  /** ACTIVE / INACTIVE pour une caisse ; statut du projet pour une collecte. */
+  status: string
+  mainFund: boolean
+  /** Argent passé par le circuit en ligne (Mobile Money via la plateforme). */
+  online: number
+  /** Espèces et autres dépôts saisis à la main, solde d'ouverture compris. */
+  manual: number
+  balance: number
+  /** Sorties demandées ou validées, pas encore faites. */
+  pendingOut: number
+}
+
+export interface CashPosition {
+  rows: CashPositionRow[]
+  totalOnline: number
+  totalManual: number
+  totalBalance: number
+  totalPendingOut: number
+  generatedAt: string
+}

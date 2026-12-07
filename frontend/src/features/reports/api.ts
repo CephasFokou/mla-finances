@@ -2,6 +2,7 @@ import { apiClient } from '../../lib/apiClient'
 import type {
   AuditLogFilters,
   AuditLogEntry,
+  CashPosition,
   PageResponse,
   ProjectMonthlyReport,
   ReportsOverview,
@@ -20,6 +21,8 @@ function toQueryString(filters: AuditLogFilters): string {
 
 export const reportsApi = {
   overview: () => apiClient.get<ReportsOverview>('/reports/overview'),
+
+  cashPosition: () => apiClient.get<CashPosition>('/reports/cash-position'),
 
   projectMonthly: (projectId: number, months: number) =>
     apiClient.get<ProjectMonthlyReport>(`/reports/projects/${projectId}/monthly?months=${months}`),

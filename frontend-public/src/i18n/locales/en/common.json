@@ -161,7 +161,7 @@
       "done": "Done",
       "monthlyOption": "Give my monthly contribution (any amount)",
       "monthlyOptionSub": "MLA fund — leaders and members",
-      "nameHint": "Giving for someone else (for example cash you received)? Enter their name, not yours: they will be recorded as the donor. The name only appears on the receipt, never on the site.",
+      "nameHint": "Giving for someone else? Enter their name.",
       "paidTitleNamed": "Thank you {{name}}, your gift has been received."
     },
     "payment": {
