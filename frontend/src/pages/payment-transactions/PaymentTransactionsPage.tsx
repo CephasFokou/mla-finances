@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
+import { IconButton } from '../../components/ui/IconButton'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useCancelPaymentTransactionMutation,
@@ -19,7 +21,9 @@ import styles from './PaymentTransactionsPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
-const STATUSES: PaymentTransactionStatus[] = ['PENDING', 'PROCESSING', 'CONFIRMED', 'FAILED', 'CANCELLED']
+// Onglets toujours visibles ; échoués et annulés sont dans le panneau « Filtres ».
+const MAIN_STATUSES: PaymentTransactionStatus[] = ['PENDING', 'PROCESSING', 'CONFIRMED']
+const OTHER_STATUSES: PaymentTransactionStatus[] = ['FAILED', 'CANCELLED']
 
 const PILL_VARIANT: Record<PaymentTransactionStatus, string | undefined> = {
   PENDING: ui.pillAmber,
@@ -127,25 +131,35 @@ export function PaymentTransactionsPage() {
         </div>
       </header>
 
-      <div className={styles.toolbar}>
-        <label className={styles.filter}>
-          <Icon name="filter" size={12} />
-          <span>{t('paymentTransactions.columns.status')}</span>
-          <select value={status} onChange={(e) => setFilter(e.target.value as PaymentTransactionStatus | '')}>
-            <option value="">{t('paymentTransactions.filters.all')}</option>
-            {STATUSES.map((s) => (
+      <FilterBar
+        primary={
+          <FilterTabs<PaymentTransactionStatus | ''>
+            label={t('paymentTransactions.columns.status')}
+            value={(OTHER_STATUSES as string[]).includes(status) ? '' : status}
+            onChange={setFilter}
+            options={[
+              { value: '', label: t('paymentTransactions.filters.all') },
+              ...MAIN_STATUSES.map((s) => ({ value: s, label: t(`paymentTransactions.tabs.${s}`) })),
+            ]}
+          />
+        }
+        activeCount={(OTHER_STATUSES as string[]).includes(status) ? 1 : 0}
+        onReset={() => setFilter('')}
+      >
+        <FilterField label={t('paymentTransactions.filters.other')}>
+          <select
+            value={(OTHER_STATUSES as string[]).includes(status) ? status : ''}
+            onChange={(e) => setFilter(e.target.value as PaymentTransactionStatus | '')}
+          >
+            <option value="">—</option>
+            {OTHER_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {t(`paymentTransactions.status.${s}`)}
+                {t(`paymentTransactions.tabs.${s}`)}
               </option>
             ))}
           </select>
-        </label>
-        {hasFilters && (
-          <button type="button" className={styles.resetLink} onClick={resetFilters}>
-            {t('paymentTransactions.filters.reset')}
-          </button>
-        )}
-      </div>
+        </FilterField>
+      </FilterBar>
 
       <div className={`${ui.card} ${ui.cardFlush}`}>
         {isLoading && (
@@ -279,44 +293,35 @@ export function PaymentTransactionsPage() {
                       {canManage && transaction.status === 'PROCESSING' && (
                         <div className={styles.rowActions}>
                           {transaction.needsReview && (
-                            <button
-                              type="button"
-                              className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                            <IconButton
+                              icon="x"
+                              tone="danger"
+                              label={t('paymentTransactions.abandon')}
                               onClick={() => setPendingCancel({ transaction })}
-                            >
-                              <Icon name="x" strokeWidth={2.4} />
-                              {t('paymentTransactions.abandon')}
-                            </button>
+                            />
                           )}
-                          <button
-                            type="button"
-                            className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
+                          <IconButton
+                            icon="refresh"
+                            label={t('paymentTransactions.recheck')}
                             disabled={recheckMutation.isPending}
                             onClick={() => void runRecheck(transaction)}
-                          >
-                            <Icon name="repeat" strokeWidth={2.4} />
-                            {t('paymentTransactions.recheck')}
-                          </button>
+                          />
                         </div>
                       )}
                       {canManage && transaction.status === 'PENDING' && (
                         <div className={styles.rowActions}>
-                          <button
-                            type="button"
-                            className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                          <IconButton
+                            icon="x"
+                            tone="danger"
+                            label={t('paymentTransactions.cancel')}
                             onClick={() => setPendingCancel({ transaction })}
-                          >
-                            <Icon name="x" strokeWidth={2.4} />
-                            {t('paymentTransactions.cancel')}
-                          </button>
-                          <button
-                            type="button"
-                            className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
+                          />
+                          <IconButton
+                            icon="check"
+                            tone="primary"
+                            label={t('paymentTransactions.confirm')}
                             onClick={() => setPendingConfirm({ transaction })}
-                          >
-                            <Icon name="check" strokeWidth={2.4} />
-                            {t('paymentTransactions.confirm')}
-                          </button>
+                          />
                         </div>
                       )}
                     </td>

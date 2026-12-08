@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import ledger from '../../components/ledger/ledger.module.scss'
 import { Icon } from '../../components/ui/Icon'
+import { IconButton } from '../../components/ui/IconButton'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useAllPaymentChannelsQuery,
@@ -115,38 +116,33 @@ export function PaymentChannelsPanel() {
                     </td>
                     <td className={ledger.rowActions}>
                       {editing?.id === c.id ? (
-                        <button
-                          type="button"
-                          className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
+                        <IconButton
+                          icon="check"
+                          tone="primary"
+                          label={t('paymentChannels.save')}
                           disabled={!editing.label.trim()}
                           onClick={() =>
                             void run(() =>
                               saveMutation.mutateAsync({ id: c.id, input: { label: editing.label } }),
                             ).then((ok) => ok && setEditing(null))
                           }
-                        >
-                          {t('paymentChannels.save')}
-                        </button>
+                        />
                       ) : (
-                        <button
-                          type="button"
-                          className={ui.iconBtn}
-                          aria-label={t('paymentChannels.edit', { name: c.label })}
+                        <IconButton
+                          icon="edit"
+                          label={t('paymentChannels.edit', { name: c.label })}
                           onClick={() => setEditing({ id: c.id, label: c.label })}
-                        >
-                          <Icon name="edit" size={15} />
-                        </button>
+                        />
                       )}
-                      <button
-                        type="button"
-                        className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                      <IconButton
+                        icon={c.active ? 'power' : 'play'}
+                        tone={c.active ? 'danger' : 'success'}
+                        label={t(c.active ? 'paymentChannels.deactivate' : 'paymentChannels.activate')}
                         disabled={toggleMutation.isPending}
                         onClick={() =>
                           void run(() => toggleMutation.mutateAsync({ id: c.id, active: !c.active }))
                         }
-                      >
-                        {t(c.active ? 'paymentChannels.deactivate' : 'paymentChannels.activate')}
-                      </button>
+                      />
                     </td>
                   </tr>
                 ))}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { Icon } from '../../components/ui/Icon'
+import { IconButton } from '../../components/ui/IconButton'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useReactivateUserMutation,
@@ -203,34 +204,28 @@ export function UsersPanel() {
                       )}
                     </td>
                     <td className={styles.rowActions}>
-                      <button
-                        type="button"
-                        className={ui.iconBtn}
-                        aria-label={t('administration.users.editRoles')}
-                        title={t('administration.users.editRoles')}
+                      <IconButton
+                        icon="edit"
+                        label={t('administration.users.editRoles')}
                         onClick={() => setEditingUser(user)}
-                      >
-                        <Icon name="edit" size={14} />
-                      </button>
+                      />
                       {user.status === 'PENDING_INVITATION' && <ResendInvitationButton userId={user.id} />}
                       {user.status === 'ACTIVE' && <ResetPasswordButton userId={user.id} />}
                       {(user.status === 'ACTIVE' || user.status === 'PENDING_INVITATION') && (
-                        <button
-                          type="button"
-                          className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                        <IconButton
+                          icon="pause"
+                          tone="danger"
+                          label={t('administration.users.suspend')}
                           onClick={() => setPendingAction({ type: 'suspend', user })}
-                        >
-                          {t('administration.users.suspend')}
-                        </button>
+                        />
                       )}
                       {user.status === 'SUSPENDED' && (
-                        <button
-                          type="button"
-                          className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                        <IconButton
+                          icon="play"
+                          tone="success"
+                          label={t('administration.users.reactivate')}
                           onClick={() => setPendingAction({ type: 'reactivate', user })}
-                        >
-                          {t('administration.users.reactivate')}
-                        </button>
+                        />
                       )}
                     </td>
                   </tr>
@@ -299,14 +294,13 @@ function ResendInvitationButton({ userId }: { userId: number }) {
   const { t } = useTranslation()
   const mutation = useResendInvitationMutation(userId)
   return (
-    <button
-      type="button"
-      className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+    <IconButton
+      icon={mutation.isSuccess ? 'check' : 'mail'}
+      tone={mutation.isSuccess ? 'success' : 'default'}
+      label={t('administration.users.resendInvitation')}
       disabled={mutation.isPending}
       onClick={() => void mutation.mutateAsync()}
-    >
-      {t('administration.users.resendInvitation')}
-    </button>
+    />
   )
 }
 
@@ -314,15 +308,16 @@ function ResetPasswordButton({ userId }: { userId: number }) {
   const { t } = useTranslation()
   const mutation = useResetUserPasswordMutation(userId)
   return (
-    <button
-      type="button"
-      className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+    <IconButton
+      icon={mutation.isSuccess ? 'check' : 'key'}
+      tone={mutation.isSuccess ? 'success' : 'default'}
+      label={
+        mutation.isSuccess
+          ? t('administration.users.resetPasswordSent')
+          : t('administration.users.resetPassword')
+      }
       disabled={mutation.isPending}
       onClick={() => void mutation.mutateAsync()}
-    >
-      {mutation.isSuccess
-        ? t('administration.users.resetPasswordSent')
-        : t('administration.users.resetPassword')}
-    </button>
+    />
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/ui/Icon'
+import { IconButton } from '../../components/ui/IconButton'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useCategoriesAdminQuery,
@@ -92,23 +93,14 @@ function CategoryRow({ category }: { category: Category }) {
       <td className={styles.rowActions}>
         {canManage && (
           <>
-            <button
-              type="button"
-              className={ui.iconBtn}
-              aria-label={t('categories.edit')}
-              title={t('categories.edit')}
-              onClick={startEditing}
-            >
-              <Icon name="edit" size={14} />
-            </button>
-            <button
-              type="button"
-              className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+            <IconButton icon="edit" label={t('categories.edit')} onClick={startEditing} />
+            <IconButton
+              icon={category.active ? 'power' : 'play'}
+              tone={category.active ? 'danger' : 'success'}
+              label={category.active ? t('categories.deactivate') : t('categories.activate')}
               disabled={toggleMutation.isPending}
               onClick={() => void toggleMutation.mutateAsync(category.active)}
-            >
-              {category.active ? t('categories.deactivate') : t('categories.activate')}
-            </button>
+            />
           </>
         )}
       </td>

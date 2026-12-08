@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { FilterBar, FilterField } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { useAuditLogQuery } from '../../features/reports/hooks'
@@ -69,10 +70,8 @@ export function AuditLogPanel() {
 
   return (
     <div>
-      <div className={styles.toolbar}>
-        <label className={styles.filter}>
-          <Icon name="filter" size={12} />
-          <span>{t('reports.audit.filters.entityType')}</span>
+      <FilterBar activeCount={[entityType, action].filter(Boolean).length} onReset={resetFilters}>
+        <FilterField label={t('reports.audit.filters.entityType')}>
           <select value={entityType} onChange={(e) => setFilter(setEntityType)(e.target.value)}>
             <option value="">{t('reports.audit.filters.all')}</option>
             {ENTITY_TYPES.map((type) => (
@@ -81,9 +80,8 @@ export function AuditLogPanel() {
               </option>
             ))}
           </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('reports.audit.filters.action')}</span>
+        </FilterField>
+        <FilterField label={t('reports.audit.filters.action')}>
           <select value={action} onChange={(e) => setFilter(setAction)(e.target.value)}>
             <option value="">{t('reports.audit.filters.allFeminine')}</option>
             {ACTIONS.map((a) => (
@@ -92,13 +90,8 @@ export function AuditLogPanel() {
               </option>
             ))}
           </select>
-        </label>
-        {hasFilters && (
-          <button type="button" className={styles.resetLink} onClick={resetFilters}>
-            {t('reports.audit.filters.reset')}
-          </button>
-        )}
-      </div>
+        </FilterField>
+      </FilterBar>
 
       <div className={`${ui.card} ${ui.cardFlush}`}>
         {isLoading && (

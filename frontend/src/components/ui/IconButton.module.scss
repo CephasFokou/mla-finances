@@ -1,0 +1,66 @@
+@use '../../design-system/breakpoints' as bp;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @include bp.phone {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.default {
+  // couleurs de base
+}
+
+.danger {
+  color: var(--color-red);
+
+  &:hover:not(:disabled) {
+    background: var(--color-red-tint);
+    color: var(--color-red);
+  }
+}
+
+.success {
+  color: var(--color-green);
+
+  &:hover:not(:disabled) {
+    background: var(--color-green-tint);
+    color: var(--color-green);
+  }
+}
+
+.primary {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--color-brand-ink);
+    color: #fff;
+  }
+}

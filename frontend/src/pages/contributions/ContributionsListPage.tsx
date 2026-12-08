@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import { MobileCards } from '../../components/ui/MobileCards'
 import ui from '../../components/ui/ui.module.scss'
@@ -71,7 +72,6 @@ export function ContributionsListPage() {
 
   const hasFilters = !!(periodMonth || envelope || channelId || nature || origin)
   const activeCount = [periodMonth, envelope, channelId, nature].filter(Boolean).length
-  const [filtersOpen, setFiltersOpen] = useState(activeCount > 0)
 
   const setFilter = (setter: (value: string) => void) => (value: string) => {
     setPage(0)
@@ -120,95 +120,72 @@ export function ContributionsListPage() {
         </div>
       </header>
 
-      <div className={styles.toolbar}>
-        <div className={styles.segmented} role="group" aria-label={t('contributions.origin.label')}>
-          {['', ...ORIGINS].map((o) => (
-            <button
-              key={o || 'all'}
-              type="button"
-              aria-pressed={origin === o}
-              className={origin === o ? styles.segOn : undefined}
-              onClick={() => setFilter(setOrigin)(o)}
-            >
-              {o ? t(`contributions.origin.${o}`) : t('contributions.origin.all')}
-            </button>
-          ))}
-        </div>
-        {/* Téléphone : les autres filtres se replient derrière ce bouton. */}
-        <button
-          type="button"
-          className={styles.filtersToggle}
-          aria-expanded={filtersOpen}
-          onClick={() => setFiltersOpen(!filtersOpen)}
-        >
-          <Icon name="filter" size={14} />
-          {activeCount > 0
-            ? t('contributions.filters.toggleCount', { count: activeCount })
-            : t('contributions.filters.toggle')}
-        </button>
-        <div className={`${styles.moreFilters} ${filtersOpen ? styles.moreFiltersOpen : ''}`}>
-          <label className={styles.filter}>
-            <Icon name="filter" size={12} />
-            <span>{t('contributions.filters.envelope')}</span>
-            <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
-              <option value="">{t('contributions.filters.all')}</option>
-              {!!categories?.length && (
-                <optgroup label={t('contributions.filters.categories')}>
-                  {categories.map((category) => (
-                    <option key={category.id} value={`c:${category.id}`}>
-                      {category.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {!!projects?.length && (
-                <optgroup label={t('contributions.filters.projects')}>
-                  {projects.map((project) => (
-                    <option key={project.id} value={`p:${project.id}`}>
-                      {project.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          </label>
-          <label className={styles.filter}>
-            <span>{t('contributions.filters.period')}</span>
-            <input
-              type="month"
-              value={periodMonth}
-              onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
-            />
-          </label>
-          <label className={styles.filter}>
-            <span>{t('contributions.filters.channel')}</span>
-            <select value={channelId} onChange={(e) => setFilter(setChannelId)(e.target.value)}>
-              <option value="">{t('contributions.filters.allMasculine')}</option>
-              {channels?.map((channel) => (
-                <option key={channel.id} value={channel.id}>
-                  {channel.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.filter}>
-            <span>{t('ledger.nature')}</span>
-            <select value={nature} onChange={(e) => setFilter(setNature)(e.target.value)}>
-              <option value="">{t('contributions.filters.all')}</option>
-              {[...INFLOW_NATURES, 'TRANSFER' as const].map((n) => (
-                <option key={n} value={n}>
-                  {t(`nature.${n}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {hasFilters && (
-            <button type="button" className={styles.resetLink} onClick={resetFilters}>
-              {t('contributions.filters.reset')}
-            </button>
-          )}
-        </div>
-      </div>
+      <FilterBar
+        primary={
+          <FilterTabs<string>
+            label={t('contributions.origin.label')}
+            value={origin}
+            onChange={setFilter(setOrigin)}
+            options={['', ...ORIGINS].map((o) => ({
+              value: o,
+              label: o ? t(`contributions.origin.${o}`) : t('contributions.origin.all'),
+            }))}
+          />
+        }
+        activeCount={activeCount}
+        onReset={resetFilters}
+      >
+        <FilterField label={t('contributions.filters.envelope')}>
+          <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
+            <option value="">{t('contributions.filters.all')}</option>
+            {!!categories?.length && (
+              <optgroup label={t('contributions.filters.categories')}>
+                {categories.map((category) => (
+                  <option key={category.id} value={`c:${category.id}`}>
+                    {category.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {!!projects?.length && (
+              <optgroup label={t('contributions.filters.projects')}>
+                {projects.map((project) => (
+                  <option key={project.id} value={`p:${project.id}`}>
+                    {project.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </FilterField>
+        <FilterField label={t('contributions.filters.period')}>
+          <input
+            type="month"
+            value={periodMonth}
+            onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
+          />
+        </FilterField>
+        <FilterField label={t('contributions.filters.channel')}>
+          <select value={channelId} onChange={(e) => setFilter(setChannelId)(e.target.value)}>
+            <option value="">{t('contributions.filters.allMasculine')}</option>
+            {channels?.map((channel) => (
+              <option key={channel.id} value={channel.id}>
+                {channel.label}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+        <FilterField label={t('ledger.nature')}>
+          <select value={nature} onChange={(e) => setFilter(setNature)(e.target.value)}>
+            <option value="">{t('contributions.filters.all')}</option>
+            {[...INFLOW_NATURES, 'TRANSFER' as const].map((n) => (
+              <option key={n} value={n}>
+                {t(`nature.${n}`)}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+      </FilterBar>
 
       {summary && (
         <div className={styles.totals} aria-live="polite">

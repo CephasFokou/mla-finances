@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import { MobileCards } from '../../components/ui/MobileCards'
 import ui from '../../components/ui/ui.module.scss'
@@ -18,7 +19,9 @@ import { SelfApprovedPill, WithdrawalStatusPill } from './WithdrawalStatusPill'
 import styles from './WithdrawalsListPage.module.scss'
 
 const PAGE_SIZE = 20
-const STATUSES: WithdrawalStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'PROCESSED', 'CANCELLED']
+// États toujours visibles en bascule ; les autres (refusée, annulée) sont dans le panneau.
+const MAIN_STATUSES: WithdrawalStatus[] = ['PENDING', 'APPROVED', 'PROCESSED']
+const OTHER_STATUSES: WithdrawalStatus[] = ['REJECTED', 'CANCELLED']
 
 // Le sélecteur « Enveloppe » fusionne projets et catégories : la valeur encode le type ("p:12" / "c:3").
 function parseEnvelope(value: string): Pick<WithdrawalFilters, 'projectId' | 'categoryId'> {
@@ -109,10 +112,22 @@ export function WithdrawalsListPage() {
 
       {mobileMoneyBalance && <MobileMoneyBalanceCard balance={mobileMoneyBalance} />}
 
-      <div className={styles.toolbar}>
-        <label className={styles.filter}>
-          <Icon name="filter" size={12} />
-          <span>{t('withdrawals.filters.envelope')}</span>
+      <FilterBar
+        primary={
+          <FilterTabs<string>
+            label={t('withdrawals.filters.status')}
+            value={status}
+            onChange={setFilter(setStatus)}
+            options={['', ...MAIN_STATUSES].map((s) => ({
+              value: s,
+              label: s ? t(`withdrawals.tabs.${s}`) : t('withdrawals.filters.allFeminine'),
+            }))}
+          />
+        }
+        activeCount={[envelope, nature, selfApproved].filter(Boolean).length}
+        onReset={resetFilters}
+      >
+        <FilterField label={t('withdrawals.filters.envelope')}>
           <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
             <option value="">{t('withdrawals.filters.all')}</option>
             {!!categories?.length && (
@@ -134,20 +149,8 @@ export function WithdrawalsListPage() {
               </optgroup>
             )}
           </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('withdrawals.filters.status')}</span>
-          <select value={status} onChange={(e) => setFilter(setStatus)(e.target.value)}>
-            <option value="">{t('withdrawals.filters.allMasculine')}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`withdrawals.status.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('ledger.nature')}</span>
+        </FilterField>
+        <FilterField label={t('ledger.nature')}>
           <select value={nature} onChange={(e) => setFilter(setNature)(e.target.value)}>
             <option value="">{t('withdrawals.filters.all')}</option>
             {[...OUTFLOW_NATURES, 'TRANSFER' as const].map((n) => (
@@ -156,8 +159,21 @@ export function WithdrawalsListPage() {
               </option>
             ))}
           </select>
-        </label>
-        <label className={`${styles.filter} ${styles.check}`}>
+        </FilterField>
+        <FilterField label={t('withdrawals.filters.otherStatus')}>
+          <select
+            value={(OTHER_STATUSES as string[]).includes(status) ? status : ''}
+            onChange={(e) => setFilter(setStatus)(e.target.value)}
+          >
+            <option value="">—</option>
+            {OTHER_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`withdrawals.tabs.${s}`)}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+        <label className={ui.checkRow}>
           <input
             type="checkbox"
             checked={selfApproved}
@@ -166,14 +182,9 @@ export function WithdrawalsListPage() {
               setSelfApproved(e.target.checked)
             }}
           />
-          <span>{t('withdrawals.filters.selfApproved')}</span>
+          {t('withdrawals.filters.selfApproved')}
         </label>
-        {hasFilters && (
-          <button type="button" className={styles.resetLink} onClick={resetFilters}>
-            {t('withdrawals.filters.reset')}
-          </button>
-        )}
-      </div>
+      </FilterBar>
 
       <div className={`${ui.card} ${ui.cardFlush}`}>
         {isLoading && (

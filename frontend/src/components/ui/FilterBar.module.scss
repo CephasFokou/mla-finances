@@ -1,0 +1,144 @@
+@use '../../design-system/breakpoints' as bp;
+
+.wrap {
+  margin-bottom: var(--space-4);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.primary {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  @include bp.phone {
+    min-height: 44px;
+  }
+}
+
+.toggleOn {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.reset {
+  justify-self: start;
+  align-self: end;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  animation: drop 0.15s ease-out;
+
+  @include bp.phone {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+
+  select,
+  input:not([type='checkbox']) {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--color-ink);
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+  }
+}
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    background: transparent;
+    border: none;
+    padding: 0 14px;
+    min-height: 38px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    @include bp.phone {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+  }
+
+  button + button {
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+.tabOn {
+  background: var(--color-brand) !important;
+  color: #fff !important;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
