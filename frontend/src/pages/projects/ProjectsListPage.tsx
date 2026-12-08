@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -11,8 +10,10 @@ import { CategoriesPanel } from './CategoriesPanel'
 import { ProjectStatusPill } from './ProjectStatusPill'
 import styles from './ProjectsListPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
+import { useTabParam } from '../../lib/useTabParam'
 
-type Tab = 'projects' | 'categories' | 'activities'
+const TABS = ['projects', 'categories', 'activities'] as const
+type Tab = (typeof TABS)[number]
 
 function ProjectsTable() {
   const { t } = useTranslation()
@@ -107,7 +108,7 @@ function ProjectsTable() {
 export function ProjectsListPage() {
   const { t } = useTranslation()
   const canManage = useHasPermission('MANAGE_PROJECTS')
-  const [tab, setTab] = useState<Tab>('projects')
+  const [tab, setTab] = useTabParam<Tab>(TABS, 'projects')
 
   return (
     <section>
@@ -117,7 +118,7 @@ export function ProjectsListPage() {
         </div>
         {tab === 'projects' && canManage && (
           <div className={ui.actions}>
-            <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+            <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm} ${ui.desktopOnly}`}>
               <Icon name="plus" strokeWidth={2.4} />
               {t('projects.new')}
             </Link>

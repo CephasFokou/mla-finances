@@ -1,3 +1,5 @@
+@use '../../design-system/breakpoints' as bp;
+
 // Synthèse : un bandeau « caisse » d'un seul tenant (pas une rangée de cartes identiques), puis
 // le graphique mensuel et les derniers mouvements. Animations : une seule fois, au chargement.
 $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -41,7 +43,7 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 
-  @media (max-width: 1100px) {
+  @include bp.tablet {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -55,7 +57,7 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   display: grid;
   border-left: 1px solid var(--color-border-soft);
 
-  @media (max-width: 1100px) {
+  @include bp.tablet {
     border-top: 1px solid var(--color-border-soft);
     border-left: 0;
   }
@@ -175,7 +177,7 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--space-6);
 
-  @media (max-width: 1100px) {
+  @include bp.tablet {
     grid-template-columns: minmax(0, 1fr);
   }
 }

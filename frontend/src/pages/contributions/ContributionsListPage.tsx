@@ -3,14 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { Icon } from '../../components/ui/Icon'
+import { MobileCards } from '../../components/ui/MobileCards'
 import ui from '../../components/ui/ui.module.scss'
 import { contributionsApi } from '../../features/contributions/api'
 import { useContributionsQuery, useContributionsSummaryQuery } from '../../features/contributions/hooks'
-import type {
-  ContributionFilters,
-  ContributionOrigin,
-  MovementType,
-} from '../../features/contributions/types'
+import type { ContributionFilters, ContributionOrigin } from '../../features/contributions/types'
 import {
   useCategoriesQuery,
   usePaymentChannelsQuery,
@@ -24,7 +21,6 @@ import styles from './ContributionsListPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
-const MOVEMENT_TYPES: MovementType[] = ['STANDARD', 'ADJUSTMENT', 'TRANSFER']
 const ORIGINS: ContributionOrigin[] = ['ONLINE', 'DIRECT']
 
 // Le sélecteur « Enveloppe » fusionne projets et catégories : la valeur encode le type ("p:12" / "c:3").
@@ -53,14 +49,12 @@ export function ContributionsListPage() {
     return o === 'ONLINE' || o === 'DIRECT' ? o : ''
   })
   const [channelId, setChannelId] = useState('')
-  const [movementType, setMovementType] = useState('')
   const [nature, setNature] = useState('')
 
   const activeFilters: ContributionFilters = {
     periodMonth: periodMonth || undefined,
     ...parseEnvelope(envelope),
     paymentChannelId: channelId ? Number(channelId) : undefined,
-    movementType: (movementType || undefined) as MovementType | undefined,
     nature: (nature || undefined) as MovementNature | undefined,
     origin: (origin || undefined) as ContributionOrigin | undefined,
   }
@@ -75,7 +69,9 @@ export function ContributionsListPage() {
   const { data: categories } = useCategoriesQuery()
   const { data: channels } = usePaymentChannelsQuery()
 
-  const hasFilters = !!(periodMonth || envelope || channelId || movementType || nature || origin)
+  const hasFilters = !!(periodMonth || envelope || channelId || nature || origin)
+  const activeCount = [periodMonth, envelope, channelId, nature].filter(Boolean).length
+  const [filtersOpen, setFiltersOpen] = useState(activeCount > 0)
 
   const setFilter = (setter: (value: string) => void) => (value: string) => {
     setPage(0)
@@ -87,7 +83,6 @@ export function ContributionsListPage() {
     setPeriodMonth('')
     setEnvelope('')
     setChannelId('')
-    setMovementType('')
     setNature('')
     setOrigin('')
   }
@@ -114,7 +109,10 @@ export function ContributionsListPage() {
             {t('contributions.export')}
           </button>
           {canCreate && (
-            <Link to="/contributions/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+            <Link
+              to="/contributions/new"
+              className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm} ${ui.desktopOnly}`}
+            >
               <Icon name="plus" strokeWidth={2.4} />
               {t('contributions.new')}
             </Link>
@@ -123,31 +121,6 @@ export function ContributionsListPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <label className={styles.filter}>
-          <Icon name="filter" size={12} />
-          <span>{t('contributions.filters.envelope')}</span>
-          <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
-            <option value="">{t('contributions.filters.all')}</option>
-            {!!categories?.length && (
-              <optgroup label={t('contributions.filters.categories')}>
-                {categories.map((category) => (
-                  <option key={category.id} value={`c:${category.id}`}>
-                    {category.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {!!projects?.length && (
-              <optgroup label={t('contributions.filters.projects')}>
-                {projects.map((project) => (
-                  <option key={project.id} value={`p:${project.id}`}>
-                    {project.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </label>
         <div className={styles.segmented} role="group" aria-label={t('contributions.origin.label')}>
           {['', ...ORIGINS].map((o) => (
             <button
@@ -161,52 +134,80 @@ export function ContributionsListPage() {
             </button>
           ))}
         </div>
-        <label className={styles.filter}>
-          <span>{t('contributions.filters.period')}</span>
-          <input
-            type="month"
-            value={periodMonth}
-            onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
-          />
-        </label>
-        <label className={styles.filter}>
-          <span>{t('contributions.filters.channel')}</span>
-          <select value={channelId} onChange={(e) => setFilter(setChannelId)(e.target.value)}>
-            <option value="">{t('contributions.filters.allMasculine')}</option>
-            {channels?.map((channel) => (
-              <option key={channel.id} value={channel.id}>
-                {channel.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('ledger.nature')}</span>
-          <select value={nature} onChange={(e) => setFilter(setNature)(e.target.value)}>
-            <option value="">{t('contributions.filters.all')}</option>
-            {[...INFLOW_NATURES, 'TRANSFER' as const].map((n) => (
-              <option key={n} value={n}>
-                {t(`nature.${n}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('contributions.filters.movement')}</span>
-          <select value={movementType} onChange={(e) => setFilter(setMovementType)(e.target.value)}>
-            <option value="">{t('contributions.filters.allMasculine')}</option>
-            {MOVEMENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`contributions.movement.${type}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {hasFilters && (
-          <button type="button" className={styles.resetLink} onClick={resetFilters}>
-            {t('contributions.filters.reset')}
-          </button>
-        )}
+        {/* Téléphone : les autres filtres se replient derrière ce bouton. */}
+        <button
+          type="button"
+          className={styles.filtersToggle}
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          <Icon name="filter" size={14} />
+          {activeCount > 0
+            ? t('contributions.filters.toggleCount', { count: activeCount })
+            : t('contributions.filters.toggle')}
+        </button>
+        <div className={`${styles.moreFilters} ${filtersOpen ? styles.moreFiltersOpen : ''}`}>
+          <label className={styles.filter}>
+            <Icon name="filter" size={12} />
+            <span>{t('contributions.filters.envelope')}</span>
+            <select value={envelope} onChange={(e) => setFilter(setEnvelope)(e.target.value)}>
+              <option value="">{t('contributions.filters.all')}</option>
+              {!!categories?.length && (
+                <optgroup label={t('contributions.filters.categories')}>
+                  {categories.map((category) => (
+                    <option key={category.id} value={`c:${category.id}`}>
+                      {category.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {!!projects?.length && (
+                <optgroup label={t('contributions.filters.projects')}>
+                  {projects.map((project) => (
+                    <option key={project.id} value={`p:${project.id}`}>
+                      {project.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </label>
+          <label className={styles.filter}>
+            <span>{t('contributions.filters.period')}</span>
+            <input
+              type="month"
+              value={periodMonth}
+              onChange={(e) => setFilter(setPeriodMonth)(e.target.value)}
+            />
+          </label>
+          <label className={styles.filter}>
+            <span>{t('contributions.filters.channel')}</span>
+            <select value={channelId} onChange={(e) => setFilter(setChannelId)(e.target.value)}>
+              <option value="">{t('contributions.filters.allMasculine')}</option>
+              {channels?.map((channel) => (
+                <option key={channel.id} value={channel.id}>
+                  {channel.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.filter}>
+            <span>{t('ledger.nature')}</span>
+            <select value={nature} onChange={(e) => setFilter(setNature)(e.target.value)}>
+              <option value="">{t('contributions.filters.all')}</option>
+              {[...INFLOW_NATURES, 'TRANSFER' as const].map((n) => (
+                <option key={n} value={n}>
+                  {t(`nature.${n}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {hasFilters && (
+            <button type="button" className={styles.resetLink} onClick={resetFilters}>
+              {t('contributions.filters.reset')}
+            </button>
+          )}
+        </div>
       </div>
 
       {summary && (
@@ -264,7 +265,25 @@ export function ContributionsListPage() {
         )}
 
         {!isLoading && !isError && data && data.content.length > 0 && (
-          <div className={ui.tableWrap}>
+          <MobileCards
+            items={data.content.map((c) => ({
+              key: c.id,
+              to: `/contributions/${c.id}`,
+              icon: c.movementType === 'ADJUSTMENT' ? 'repeat' : 'arrowDown',
+              tone: c.amount < 0 ? 'out' : 'in',
+              title: c.anonymous
+                ? t('contributions.anonymousLabel')
+                : c.donor
+                  ? personLabel(c.donor)
+                  : t('contributions.noNameLabel'),
+              subtitle: `${formatDate(c.transactionDate)} · ${c.project?.name ?? c.category?.name ?? '—'} · ${t(`contributions.origin.${c.origin}`)}`,
+              amount: formatSignedAmount(c.amount),
+            }))}
+          />
+        )}
+
+        {!isLoading && !isError && data && data.content.length > 0 && (
+          <div className={`${ui.tableWrap} ${ui.phoneHidden}`}>
             <table className={ui.table}>
               <thead>
                 <tr>

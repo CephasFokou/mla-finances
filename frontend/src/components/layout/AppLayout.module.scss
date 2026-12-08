@@ -1,9 +1,11 @@
+@use '../../design-system/breakpoints' as bp;
+
 .shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
 
-  @media (max-width: 880px) {
+  @include bp.tablet {
     grid-template-columns: 1fr;
   }
 }
@@ -19,18 +21,8 @@
   top: 0;
   height: 100vh;
 
-  @media (max-width: 880px) {
+  @include bp.tablet {
     display: none;
-  }
-}
-
-.sidebarOpen {
-  @media (max-width: 880px) {
-    display: flex;
-    position: fixed;
-    inset: var(--topbar-height) 0 0 0;
-    height: auto;
-    z-index: 50;
   }
 }
 
@@ -119,6 +111,11 @@
   padding: 0 var(--space-6);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+
+  @include bp.phone {
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
 }
 
 .account {
@@ -127,6 +124,11 @@
   align-items: center;
   gap: var(--space-3);
   flex: none;
+
+  // Téléphone et tablette : la déconnexion est dans la feuille « Plus ».
+  @include bp.tablet {
+    display: none;
+  }
 }
 
 .accountName {
@@ -134,7 +136,7 @@
   font-weight: 600;
   color: var(--color-ink-soft);
 
-  @media (max-width: 560px) {
+  @include bp.phone {
     display: none;
   }
 }
@@ -142,8 +144,11 @@
 .logout {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 6px 12px;
+
+  // Téléphone : l'icône seule, en carré de 44 px (le libellé reste lu par les lecteurs d'écran).
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -154,32 +159,27 @@
   &:hover {
     background: var(--color-surface-2);
   }
-}
 
-.crumb {
-  font-size: 0.85rem;
-  color: var(--color-ink-faint);
-  font-weight: 600;
+  @include bp.phone {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
 }
 
 .title {
   font-size: 1.28rem;
-}
 
-.hamburger {
-  display: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-ink-soft);
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-
-  @media (max-width: 880px) {
-    display: flex;
+  @include bp.phone {
+    font-size: 1.1rem;
   }
 }
 
@@ -187,7 +187,12 @@
   padding: var(--space-6);
   max-width: 1200px;
 
-  @media (max-width: 560px) {
+  // Place pour la barre d'onglets (et la zone basse des iPhone).
+  @include bp.tablet {
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-8));
+  }
+
+  @include bp.phone {
     padding: var(--space-4);
   }
 }
@@ -202,4 +207,216 @@
   font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
+}
+
+// ---------- Allure application (≤ 1024 px) ----------
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  &:active {
+    background: var(--color-surface-2);
+  }
+
+  @media (min-width: 1025px) {
+    display: none;
+  }
+}
+
+.tabbar {
+  display: none;
+
+  @include bp.tablet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  color: var(--color-ink-faint);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    transition: transform 0.15s;
+  }
+}
+
+.tabOn {
+  color: var(--color-brand);
+
+  svg {
+    transform: translateY(-1px);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--color-brand);
+  }
+}
+
+.tabBadge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-amber);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.68rem;
+  line-height: 18px;
+}
+
+.fab {
+  display: none;
+
+  @include bp.tablet {
+    position: fixed;
+    right: 18px;
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 16px);
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: var(--color-brand);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(58, 6, 91, 0.35);
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+}
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(20, 8, 30, 0.45);
+  display: flex;
+  align-items: flex-end;
+  animation: fadeIn 0.15s ease-out;
+
+  @media (min-width: 1025px) {
+    display: none;
+  }
+}
+
+.sheet {
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: 20px 20px 0 0;
+  padding: 8px var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  animation: slideUp 0.2s ease-out;
+}
+
+.sheetGrip {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 4px auto 12px;
+  border-radius: 4px;
+  background: var(--color-border);
+}
+
+.sheetUser {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-ink-faint);
+}
+
+.sheetList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sheetItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:active {
+    background: var(--color-surface-2);
+  }
+}
+
+.sheetIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  color: var(--color-brand);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
 }

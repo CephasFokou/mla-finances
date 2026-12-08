@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ui from '../../components/ui/ui.module.scss'
@@ -6,12 +5,14 @@ import { BannersPanel } from './BannersPanel'
 import { MediaLibraryPanel } from './MediaLibraryPanel'
 import styles from './MediaPage.module.scss'
 import { ProjectVisualsPanel } from './ProjectVisualsPanel'
+import { useTabParam } from '../../lib/useTabParam'
 
-type Tab = 'banners' | 'visuals' | 'library'
+const TABS = ['banners', 'visuals', 'library'] as const
+type Tab = (typeof TABS)[number]
 
 export function MediaPage() {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<Tab>('banners')
+  const [tab, setTab] = useTabParam<Tab>(TABS, 'banners')
 
   return (
     <section>

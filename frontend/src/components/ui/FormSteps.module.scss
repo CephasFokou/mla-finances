@@ -1,0 +1,82 @@
+.header {
+  margin-bottom: var(--space-2);
+}
+
+.bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+
+  span {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-border);
+    transition: background 0.2s;
+  }
+}
+
+.barOn {
+  background: var(--color-brand) !important;
+}
+
+.counter {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+}
+
+// Au-dessus de la barre d'onglets, comme une barre d'action d'application.
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  z-index: 58;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -6px 16px rgba(20, 8, 30, 0.06);
+
+  > * {
+    flex: 1;
+    justify-content: center;
+    min-height: 48px;
+  }
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.spacer {
+  height: 64px;
+}

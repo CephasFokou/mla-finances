@@ -1,0 +1,90 @@
+@use '../../design-system/breakpoints' as bp;
+
+.list {
+  display: none;
+
+  @include bp.phone {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li + li {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: 12px var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: var(--color-surface-2);
+  }
+}
+
+.icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.in {
+  background: var(--color-green-tint, #e7f5ec);
+  color: var(--color-green);
+}
+
+.out {
+  background: var(--color-red-tint, #fdecec);
+  color: var(--color-red);
+}
+
+.neutral {
+  background: var(--color-surface-2);
+  color: var(--color-brand);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  margin-top: 2px;
+}
+
+.amount {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,0 +1,16 @@
+// Deux seuils pour tout le back-office : téléphone (≤ 640 px) et tablette (≤ 1024 px).
+// Usage : @use '<chemin>/design-system/breakpoints' as bp;  puis  @include bp.phone { … }
+$phone: 640px;
+$tablet: 1024px;
+
+@mixin phone {
+  @media (max-width: $phone) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (max-width: $tablet) {
+    @content;
+  }
+}

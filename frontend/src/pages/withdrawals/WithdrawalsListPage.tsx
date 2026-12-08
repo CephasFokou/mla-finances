@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { Icon } from '../../components/ui/Icon'
+import { MobileCards } from '../../components/ui/MobileCards'
 import ui from '../../components/ui/ui.module.scss'
 import { OUTFLOW_NATURES, type MovementNature } from '../../features/ledger/types'
 import { withdrawalsApi } from '../../features/withdrawals/api'
@@ -95,7 +96,10 @@ export function WithdrawalsListPage() {
             </Link>
           )}
           {canCreate && (
-            <Link to="/withdrawals/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+            <Link
+              to="/withdrawals/new"
+              className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm} ${ui.desktopOnly}`}
+            >
               <Icon name="plus" strokeWidth={2.4} />
               {t('withdrawals.new')}
             </Link>
@@ -209,7 +213,22 @@ export function WithdrawalsListPage() {
         )}
 
         {!isLoading && !isError && data && data.content.length > 0 && (
-          <div className={ui.tableWrap}>
+          <MobileCards
+            items={data.content.map((w) => ({
+              key: w.id,
+              to: `/withdrawals/${w.id}`,
+              icon: 'arrowUp',
+              tone: 'out',
+              title: w.reason,
+              subtitle: `${formatDate(w.operationDate ?? w.requestedAt)} · ${w.project?.name ?? w.category?.name ?? '—'}`,
+              badge: w.status !== 'PROCESSED' ? <WithdrawalStatusPill status={w.status} /> : undefined,
+              amount: `−${formatFcfa(w.amount)}`,
+            }))}
+          />
+        )}
+
+        {!isLoading && !isError && data && data.content.length > 0 && (
+          <div className={`${ui.tableWrap} ${ui.phoneHidden}`}>
             <table className={ui.table}>
               <thead>
                 <tr>
