@@ -1277,5 +1277,8 @@
     "toggleCount_one": "Filtres ({{count}})",
     "toggleCount_other": "Filtres ({{count}})",
     "reset": "Tout effacer"
+  },
+  "actionBar": {
+    "more": "Plus d'actions"
   }
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
+import { ActionBar } from '../../components/ui/ActionBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import {
@@ -122,24 +123,23 @@ export function ContributionDetailPage() {
           <p>{t('contributions.detail.createdAt', { date: formatDateTime(contribution.createdAt) })}</p>
         </div>
         {canAct && !isEditing && (
-          <div className={ui.actions}>
-            <button
-              type="button"
-              className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-              onClick={startEditing}
-            >
-              <Icon name="edit" />
-              {t('contributions.detail.edit')}
-            </button>
-            <button
-              type="button"
-              className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm}`}
-              onClick={() => setIsCancelling(true)}
-            >
-              <Icon name="x" strokeWidth={2.4} />
-              {t('contributions.detail.cancelContribution')}
-            </button>
-          </div>
+          <ActionBar
+            main={[
+              {
+                key: 'edit',
+                label: t('contributions.detail.edit'),
+                icon: 'edit',
+                onClick: startEditing,
+              },
+              {
+                key: 'cancel',
+                label: t('contributions.detail.cancelContribution'),
+                icon: 'x',
+                tone: 'danger',
+                onClick: () => setIsCancelling(true),
+              },
+            ]}
+          />
         )}
       </header>
 

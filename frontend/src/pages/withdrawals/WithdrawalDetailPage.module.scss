@@ -243,3 +243,22 @@
   margin: var(--space-1) 0 0;
   font-size: 0.86rem;
 }
+
+// Téléphone : libellé plus étroit, lignes moins hautes (infoTable-phone).
+.infoTable {
+  @include bp.phone {
+    th,
+    td {
+      padding: 10px 0;
+    }
+
+    th {
+      width: 38%;
+      padding-right: var(--space-2);
+    }
+
+    td {
+      overflow-wrap: anywhere;
+    }
+  }
+}
