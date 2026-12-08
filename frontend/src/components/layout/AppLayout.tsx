@@ -75,9 +75,12 @@ export function AppLayout() {
   const moreItems = navItems.filter((item) => !TAB_PATHS.includes(item.to))
   const moreActive = moreItems.some((item) => pathname.startsWith(item.to))
   const fab = FAB.find((f) => f.list === pathname && permissions.includes(f.permission))
+  // Formulaire (création / modification) : écran de saisie plein écran sur téléphone, sans la barre
+  // d'onglets ; la barre d'étapes ou d'enregistrement se pose tout en bas.
+  const isForm = /\/(new|edit)$/.test(pathname)
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${isForm ? styles.formMode : ''}`} onFocus={keepFieldVisible}>
       <LoadingBar />
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
@@ -211,6 +214,17 @@ export function AppLayout() {
       )}
     </div>
   )
+}
+
+/**
+ * Téléphone : quand on touche un champ, le clavier couvre le bas de l'écran. On ramène le champ au
+ * milieu de la zone visible une fois le clavier ouvert.
+ */
+function keepFieldVisible(event: React.FocusEvent) {
+  const el = event.target as HTMLElement
+  if (!window.matchMedia('(max-width: 1024px)').matches) return
+  if (!el.matches('input:not([type=checkbox]):not([type=radio]), select, textarea')) return
+  window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
 }
 
 /** Sections de la barre d'onglets (téléphone) ; les autres vont dans « Plus ». */
