@@ -452,7 +452,9 @@
       "categories": "Caisses",
       "projects": "Collectes",
       "selfApproved": "Validées par la personne qui les a saisies",
-      "reset": "Réinitialiser les filtres"
+      "reset": "Réinitialiser les filtres",
+      "allFeminine": "Toutes",
+      "otherStatus": "Refusées ou annulées"
     },
     "pagination": {
       "previous": "Précédent",
@@ -1081,11 +1083,13 @@
     "filters": {
       "label": "Filtrer les membres",
       "unpaid": "Non payés",
-      "remindable": "Relançables maintenant",
+      "remindable": "À relancer",
       "reminded": "Déjà relancés",
       "all": "Tous",
-      "toRead": "Réponse à lire",
-      "notFound": "Non retrouvés"
+      "toRead": "Réponses à lire",
+      "notFound": "Non retrouvés",
+      "otherViews": "Autres listes",
+      "noOther": "—"
     },
     "columns": {
       "member": "Membre",
@@ -1168,7 +1172,9 @@
       "send_other": "Relancer {{count}} membres",
       "sending": "Envoi en cours…",
       "report": "{{sent}} relancé(s), {{skipped}} ignoré(s).",
-      "queuedHint": "Les relances sont programmées : elles partiront à l'heure choisie, sauf pour un membre qui aura payé entre-temps."
+      "queuedHint": "Les relances sont programmées : elles partiront à l'heure choisie, sauf pour un membre qui aura payé entre-temps.",
+      "selected_one": "{{count}} membre choisi",
+      "selected_other": "{{count}} membres choisis"
     },
     "case": {
       "title": "Dossier de {{name}}",
@@ -1249,5 +1255,11 @@
     "counter": "Étape {{n}} sur {{count}}",
     "next": "Suivant",
     "back": "Précédent"
+  },
+  "filterBar": {
+    "toggle": "Filtres",
+    "toggleCount_one": "Filtres ({{count}})",
+    "toggleCount_other": "Filtres ({{count}})",
+    "reset": "Tout effacer"
   }
 }

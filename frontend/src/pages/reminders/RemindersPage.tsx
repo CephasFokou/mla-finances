@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
+import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
+import { IconButton } from '../../components/ui/IconButton'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useBulkReminderMutation,
@@ -27,6 +29,9 @@ import { formatDate, formatDateTime, formatFcfa } from '../../lib/format'
 import styles from './RemindersPage.module.scss'
 
 type Filter = 'all' | 'unpaid' | 'remindable' | 'reminded' | 'toRead' | 'notFound'
+/** Vues principales (toujours visibles) ; les autres sont dans le panneau « Filtres ». */
+const MAIN_FILTERS: Filter[] = ['unpaid', 'remindable', 'toRead']
+const OTHER_FILTERS: Filter[] = ['notFound', 'reminded', 'all']
 
 const MONTH_PILL: Record<ReminderMonthStatus, string | undefined> = {
   PAID: ui.pillGreen,
@@ -146,7 +151,7 @@ export function RemindersPage() {
             </p>
           )}
         </div>
-        <div className={styles.headActions}>
+        <div className={`${styles.headActions} ${ui.desktopOnly}`}>
           <button
             type="button"
             className={`${ui.btn} ${ui.btnPrimary}`}
@@ -202,10 +207,26 @@ export function RemindersPage() {
         </div>
       )}
 
-      <div className={styles.toolbar}>
-        <label className={styles.filter}>
-          <Icon name="repeat" size={12} />
-          <span>{t('reminders.motive')}</span>
+      <FilterBar
+        primary={
+          <FilterTabs<Filter>
+            label={t('reminders.filters.label')}
+            value={filter}
+            onChange={setFilter}
+            options={MAIN_FILTERS.map((f) => ({ value: f, label: t(`reminders.filters.${f}`) }))}
+          />
+        }
+        activeCount={
+          (isProject ? 1 : 0) +
+          (!isProject && month !== currentDoualaMonth() ? 1 : 0) +
+          (OTHER_FILTERS.includes(filter) ? 1 : 0)
+        }
+        onReset={() => {
+          changeMotive('MONTHLY')
+          setFilter('unpaid')
+        }}
+      >
+        <FilterField label={t('reminders.motive')}>
           <select value={isProject ? month : 'MONTHLY'} onChange={(e) => changeMotive(e.target.value)}>
             <option value="MONTHLY">{t('reminders.motiveMonthly')}</option>
             {(reasons.data ?? [])
@@ -219,34 +240,31 @@ export function RemindersPage() {
               <option value={month}>{data.monthLabel}</option>
             )}
           </select>
-        </label>
+        </FilterField>
         {!isProject && (
-          <label className={styles.filter}>
-            <Icon name="clock" size={12} />
-            <span>{t('reminders.month')}</span>
+          <FilterField label={t('reminders.month')}>
             <input
               type="month"
               value={month}
               max={currentDoualaMonth()}
               onChange={(e) => changeMonth(e.target.value)}
             />
-          </label>
+          </FilterField>
         )}
-        <div className={ui.seg} role="tablist" aria-label={t('reminders.filters.label')}>
-          {(['unpaid', 'remindable', 'toRead', 'notFound', 'reminded', 'all'] as Filter[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="tab"
-              aria-selected={filter === f}
-              className={filter === f ? ui.segActive : undefined}
-              onClick={() => setFilter(f)}
-            >
-              {t(`reminders.filters.${f}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+        <FilterField label={t('reminders.filters.otherViews')}>
+          <select
+            value={OTHER_FILTERS.includes(filter) ? filter : ''}
+            onChange={(e) => setFilter((e.target.value || 'unpaid') as Filter)}
+          >
+            <option value="">{t('reminders.filters.noOther')}</option>
+            {OTHER_FILTERS.map((f) => (
+              <option key={f} value={f}>
+                {t(`reminders.filters.${f}`)}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+      </FilterBar>
 
       <div className={`${ui.card} ${ui.cardFlush}`}>
         {isLoading && (
@@ -372,17 +390,17 @@ export function RemindersPage() {
                     <td>
                       <div className={styles.rowActions}>
                         <span title={row.blockedReason ?? undefined}>
-                          <button
-                            type="button"
-                            className={`${ui.btn} ${row.canRemind ? ui.btnPrimary : ui.btnSecondary} ${ui.btnSm}`}
+                          <IconButton
+                            icon="send"
+                            tone={row.canRemind ? 'primary' : 'default'}
+                            label={
+                              row.canRemind || !row.canForce
+                                ? t('reminders.remind')
+                                : t('reminders.forceRemind')
+                            }
                             disabled={!row.canRemind && !row.canForce}
                             onClick={() => setPreviewFor(row)}
-                          >
-                            <Icon name="repeat" strokeWidth={2.4} />
-                            {row.canRemind || !row.canForce
-                              ? t('reminders.remind')
-                              : t('reminders.forceRemind')}
-                          </button>
+                          />
                         </span>
                         {!row.canRemind && row.blockedReason && (
                           <div className={styles.blockedReason}>{row.blockedReason}</div>
@@ -416,6 +434,16 @@ export function RemindersPage() {
           onClose={() => setBulkOpen(false)}
           onDone={() => setSelected(new Set())}
         />
+      )}
+      {/* Téléphone / tablette : la relance groupée apparaît en barre fixe dès qu'on coche quelqu'un. */}
+      {selectedRows.length > 0 && (
+        <div className={styles.bulkBar}>
+          <span>{t('reminders.bulk.selected', { count: selectedRows.length })}</span>
+          <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={() => setBulkOpen(true)}>
+            <Icon name="send" size={16} />
+            {t('reminders.remind')}
+          </button>
+        </div>
       )}
     </section>
   )

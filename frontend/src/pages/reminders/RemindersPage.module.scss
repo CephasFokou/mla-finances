@@ -1,44 +1,4 @@
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-}
-
-.filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 4px 6px 4px 12px;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
-  font-weight: 600;
-
-  select {
-    font: inherit;
-    font-weight: 400;
-    color: var(--color-ink);
-    background: transparent;
-    border: none;
-    padding: 3px 6px;
-    max-width: 200px;
-    cursor: pointer;
-  }
-}
-
-.resetLink {
-  background: none;
-  border: none;
-  color: var(--color-accent);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: var(--space-2);
-}
+@use '../../design-system/breakpoints' as bp;
 
 .skeletons {
   display: flex;
@@ -155,15 +115,6 @@
   gap: var(--space-2);
 }
 
-.filter input[type='month'] {
-  font: inherit;
-  font-weight: 400;
-  color: var(--color-ink);
-  background: transparent;
-  border: none;
-  padding: 3px 6px;
-}
-
 .checkCell {
   width: 36px;
 }
@@ -277,5 +228,26 @@
 
   input {
     width: 64px;
+  }
+}
+
+.bulkBar {
+  display: none;
+
+  @include bp.tablet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    z-index: 58;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -6px 16px rgba(20, 8, 30, 0.06);
+    font-weight: 600;
   }
 }

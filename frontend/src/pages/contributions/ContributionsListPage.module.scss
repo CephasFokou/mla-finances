@@ -1,49 +1,5 @@
 @use '../../design-system/breakpoints' as bp;
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-}
-
-// Filtre « pastille » : libellé + contrôle natif, comme les chips des maquettes.
-.filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 4px 6px 4px 12px;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
-  font-weight: 600;
-
-  select,
-  input {
-    font: inherit;
-    font-weight: 400;
-    color: var(--color-ink);
-    background: transparent;
-    border: none;
-    padding: 3px 6px;
-    max-width: 200px;
-    cursor: pointer;
-  }
-}
-
-.resetLink {
-  background: none;
-  border: none;
-  color: var(--color-accent);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: var(--space-2);
-}
-
 .skeletons {
   display: flex;
   flex-direction: column;
@@ -69,40 +25,6 @@
   margin-top: var(--space-4);
   font-size: 0.9rem;
   color: var(--color-ink-soft);
-}
-
-// « Tout / En ligne / En direct » : trois boutons collés, l'actif est plein.
-.segmented {
-  display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--color-surface-2);
-
-  button {
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-ink-soft);
-    background: transparent;
-    border: none;
-    padding: 6px 14px;
-    min-height: 36px;
-    cursor: pointer;
-
-    @include bp.phone {
-      min-height: 44px;
-    }
-  }
-
-  button + button {
-    border-left: 1px solid var(--color-border);
-  }
-}
-
-.segOn {
-  background: var(--color-accent) !important;
-  color: #fff !important;
 }
 
 // Totaux du filtre : trois chiffres côte à côte, empilés sur téléphone.
@@ -151,48 +73,5 @@
     strong {
       font-size: 0.95rem;
     }
-  }
-}
-
-.filtersToggle {
-  display: none;
-
-  @include bp.phone {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-ink);
-    font: inherit;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-}
-
-// Ordinateur : les filtres restent dans la barre. Téléphone : repliés, en colonne une fois ouverts.
-.moreFilters {
-  display: contents;
-
-  @include bp.phone {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-
-    .filter {
-      justify-content: space-between;
-    }
-  }
-}
-
-.moreFiltersOpen {
-  @include bp.phone {
-    display: flex;
   }
 }
