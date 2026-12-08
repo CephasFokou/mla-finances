@@ -436,3 +436,16 @@
     transform: translateY(6px);
   }
 }
+
+// Formulaire sur téléphone / tablette : pas de barre d'onglets ni de bouton « + ». La variable
+// remise à zéro fait descendre toutes les barres fixes (étapes, actions) tout en bas.
+.formMode {
+  @include bp.tablet {
+    --tabbar-height: 0px;
+
+    .tabbar,
+    .fab {
+      display: none;
+    }
+  }
+}
