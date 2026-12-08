@@ -395,6 +395,23 @@
   }
 }
 
+// Onglets de page (role="tablist") : une seule ligne qui défile de côté, jamais sur deux lignes.
+.seg[role='tablist'] {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
 .segActive {
   background: var(--color-brand) !important;
   color: #fff !important;

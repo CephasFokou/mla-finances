@@ -26,7 +26,8 @@ export function FilterBar({
   return (
     <div className={styles.wrap}>
       <div className={styles.bar}>
-        {primary}
+        {/* Les onglets défilent de côté s'ils ne tiennent pas : jamais sur deux lignes. */}
+        {primary && <div className={styles.primary}>{primary}</div>}
         {children && (
           <button
             type="button"
@@ -38,13 +39,17 @@ export function FilterBar({
             {activeCount > 0 ? t('filterBar.toggleCount', { count: activeCount }) : t('filterBar.toggle')}
           </button>
         )}
-        {onReset && activeCount > 0 && (
-          <button type="button" className={styles.reset} onClick={onReset}>
-            {t('filterBar.reset')}
-          </button>
-        )}
       </div>
-      {open && children && <div className={styles.panel}>{children}</div>}
+      {open && children && (
+        <div className={styles.panel}>
+          {children}
+          {onReset && activeCount > 0 && (
+            <button type="button" className={styles.reset} onClick={onReset}>
+              {t('filterBar.reset')}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

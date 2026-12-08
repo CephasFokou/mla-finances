@@ -627,6 +627,13 @@
         "gapUnavailable": "Contrôle d'écart indisponible : date de bascule du MLA sur la Trésorerie inconnue (variable MLA_LEDGER_START).",
         "since": "Depuis le {{date}}"
       }
+    },
+    "tabs": {
+      "PENDING": "En attente",
+      "APPROVED": "Validées",
+      "PROCESSED": "Payées",
+      "REJECTED": "Refusées",
+      "CANCELLED": "Annulées"
     }
   },
   "reports": {
@@ -891,7 +898,8 @@
       "cancelled": "Annulés",
       "reset": "Réinitialiser les filtres",
       "processing": "Paiement en cours",
-      "failed": "Échoués"
+      "failed": "Échoués",
+      "other": "Échoués ou annulés"
     },
     "columns": {
       "reference": "Référence",
@@ -936,7 +944,14 @@
     "monthsCount": "{{count}} mois × {{amount}}",
     "alreadyPaid": "Déjà payé : {{months}}",
     "alreadyPaidHint": "Ce membre a déjà une contribution pour ce mois. Elle sera créée quand même : corrigez ensuite si c'est un doublon.",
-    "confirmHintMonthly": "La confirmation crée {{count}} contributions mensuelles de {{amount}} pour {{member}} ({{months}})."
+    "confirmHintMonthly": "La confirmation crée {{count}} contributions mensuelles de {{amount}} pour {{member}} ({{months}}).",
+    "tabs": {
+      "PENDING": "À confirmer",
+      "PROCESSING": "En cours",
+      "CONFIRMED": "Confirmés",
+      "FAILED": "Échoués",
+      "CANCELLED": "Annulés"
+    }
   },
   "nature": {
     "MONTHLY_CONTRIBUTION": "Contribution mensuelle",
@@ -1024,7 +1039,8 @@
       "phone": "Téléphone",
       "email": "Email",
       "remark": "Remarque"
-    }
+    },
+    "searchLabel": "Chercher un nom"
   },
   "transfers": {
     "new": "Transfert interne",

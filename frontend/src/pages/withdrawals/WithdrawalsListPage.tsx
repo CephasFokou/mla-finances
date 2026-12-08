@@ -120,7 +120,7 @@ export function WithdrawalsListPage() {
             onChange={setFilter(setStatus)}
             options={['', ...MAIN_STATUSES].map((s) => ({
               value: s,
-              label: s ? t(`withdrawals.status.${s}`) : t('withdrawals.filters.allFeminine'),
+              label: s ? t(`withdrawals.tabs.${s}`) : t('withdrawals.filters.allFeminine'),
             }))}
           />
         }
@@ -168,7 +168,7 @@ export function WithdrawalsListPage() {
             <option value="">—</option>
             {OTHER_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {t(`withdrawals.status.${s}`)}
+                {t(`withdrawals.tabs.${s}`)}
               </option>
             ))}
           </select>

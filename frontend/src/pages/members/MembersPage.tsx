@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ledger from '../../components/ledger/ledger.module.scss'
+import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { useMembersQuery, useSaveMemberMutation } from '../../features/ledger/hooks'
@@ -30,21 +31,38 @@ function toInput(member: Member): MemberInput {
  * Membres du MLA (responsables et membres, onglet Membres du fichier de suivi) et tiers
  * (donateurs externes). Le nom usuel est celui qu'on retrouve dans le journal des mouvements.
  */
+/** Recherche par nom, sans tenir compte des accents ni des majuscules. */
+function matchesSearch(m: Member, q: string) {
+  const norm = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+  const needle = norm(q.trim())
+  if (!needle) return true
+  return norm([m.displayName, m.firstName ?? '', m.lastName ?? ''].join(' ')).includes(needle)
+}
+
 export function MembersPage() {
   const { t } = useTranslation()
   const { data: members, isLoading, isError } = useMembersQuery()
   const saveMutation = useSaveMemberMutation()
   const canEdit = useHasPermission('MANAGE_CONTRIBUTIONS')
   const [filter, setFilter] = useState<RoleFilter>('all')
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState<MemberStatus | ''>('')
   const [editing, setEditing] = useState<{ id?: number; input: MemberInput } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const visible = useMemo(
     () =>
-      (members ?? []).filter((m) =>
-        filter === 'all' ? true : filter === 'THIRD_PARTY' ? m.memberRole === null : m.memberRole === filter,
-      ),
-    [members, filter],
+      (members ?? []).filter((m) => {
+        const byRole =
+          filter === 'all' ? true : filter === 'THIRD_PARTY' ? m.memberRole === null : m.memberRole === filter
+        const byStatus = !status || m.memberStatus === status
+        return byRole && byStatus && matchesSearch(m, search)
+      }),
+    [members, filter, status, search],
   )
   const counts = useMemo(() => {
     const list = members ?? []
@@ -194,20 +212,38 @@ export function MembersPage() {
         </div>
       )}
 
-      <div className={ui.seg} role="tablist" aria-label={t('members.filter')}>
-        {(['all', 'RESPONSABLE', 'MEMBRE', 'THIRD_PARTY'] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={filter === key}
-            className={filter === key ? ui.segActive : undefined}
-            onClick={() => setFilter(key)}
-          >
-            {key === 'all' ? t('members.all') : t(`memberRole.plural.${key}`)}
-          </button>
-        ))}
-      </div>
+      <FilterBar
+        primary={
+          <FilterTabs<RoleFilter>
+            label={t('members.filter')}
+            value={filter}
+            onChange={setFilter}
+            options={(['all', 'RESPONSABLE', 'MEMBRE', 'THIRD_PARTY'] as const).map((key) => ({
+              value: key,
+              label: key === 'all' ? t('members.all') : t(`memberRole.plural.${key}`),
+            }))}
+          />
+        }
+        activeCount={[search.trim(), status].filter(Boolean).length}
+        onReset={() => {
+          setSearch('')
+          setStatus('')
+        }}
+      >
+        <FilterField label={t('members.searchLabel')}>
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label={t('members.fields.status')}>
+          <select value={status} onChange={(e) => setStatus(e.target.value as MemberStatus | '')}>
+            <option value="">{t('members.all')}</option>
+            {(['ACTIVE', 'LEFT', 'NOT_INTEGRATED'] as const).map((st) => (
+              <option key={st} value={st}>
+                {t(`memberStatus.${st}`)}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+      </FilterBar>
 
       <div className={`${ui.card} ${ui.cardFlush}`} style={{ marginTop: 'var(--space-4)' }}>
         {isLoading && <div className={ui.skel} style={{ height: 240, margin: 'var(--space-4)' }} />}
