@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
+import { ActionBar, type BarAction } from '../../components/ui/ActionBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import {
@@ -149,6 +150,69 @@ export function WithdrawalDetailPage() {
   const canCancel = (withdrawal.status === 'PENDING' || withdrawal.status === 'APPROVED') && !payoutActive
   const canPayout = canProcess && canManage && !!payoutOptions?.enabled
 
+  // Actions de la fiche : les principales d'abord (barre du bas sur téléphone), les rares ensuite.
+  const mainActions: BarAction[] = []
+  const moreActions: BarAction[] = []
+  if (canDecide) {
+    mainActions.push(
+      {
+        key: 'reject',
+        label: t('withdrawals.detail.reject'),
+        icon: 'x',
+        tone: 'danger',
+        onClick: () => setIsRejecting(true),
+      },
+      {
+        key: 'approve',
+        label: t('withdrawals.detail.approve'),
+        icon: 'check',
+        tone: 'primary',
+        onClick: () => setPendingAction('approve'),
+      },
+    )
+  }
+  if (canPayout) {
+    mainActions.push({
+      key: 'payout',
+      label: t(
+        withdrawal.payoutStatus === 'FAILED' ? 'withdrawals.payout.retry' : 'withdrawals.payout.action',
+      ),
+      icon: 'send',
+      tone: 'primary',
+      onClick: () => {
+        setActionError(null)
+        setIsPayingOut(true)
+      },
+    })
+  }
+  if (canProcess) {
+    mainActions.push({
+      key: 'process',
+      label: t('withdrawals.detail.process'),
+      icon: 'check',
+      tone: canPayout ? 'secondary' : 'primary',
+      onClick: () => setPendingAction('process'),
+    })
+  }
+  if (withdrawal.status === 'PROCESSED') {
+    moreActions.push({
+      key: 'voucher',
+      label: t('withdrawals.detail.voucher'),
+      icon: 'download',
+      disabled: isDownloading,
+      onClick: () => void downloadVoucher(),
+    })
+  }
+  if (canCancel) {
+    moreActions.push({
+      key: 'cancel',
+      label: t('withdrawals.detail.cancel'),
+      icon: 'x',
+      tone: 'danger',
+      onClick: () => setPendingAction('cancel'),
+    })
+  }
+
   return (
     <section>
       <Link to="/withdrawals" className={ui.backLink}>
@@ -161,79 +225,11 @@ export function WithdrawalDetailPage() {
           <h1>{t('withdrawals.detail.title', { id: withdrawal.id })}</h1>
           <p>{t('withdrawals.detail.requestedAt', { date: formatDateTime(withdrawal.requestedAt) })}</p>
         </div>
-        {!isRejecting && (
-          <div className={ui.actions}>
-            <WithdrawalStatusPill status={withdrawal.status} />
-            {withdrawal.selfApproved && <SelfApprovedPill />}
-            {withdrawal.status === 'PROCESSED' && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-                disabled={isDownloading}
-                onClick={() => void downloadVoucher()}
-              >
-                <Icon name="download" size={14} />
-                {t('withdrawals.detail.voucher')}
-              </button>
-            )}
-            {canDecide && (
-              <>
-                <button
-                  type="button"
-                  className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm}`}
-                  onClick={() => setIsRejecting(true)}
-                >
-                  <Icon name="x" strokeWidth={2.4} />
-                  {t('withdrawals.detail.reject')}
-                </button>
-                <button
-                  type="button"
-                  className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
-                  onClick={() => setPendingAction('approve')}
-                >
-                  <Icon name="check" strokeWidth={2.4} />
-                  {t('withdrawals.detail.approve')}
-                </button>
-              </>
-            )}
-            {canPayout && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
-                onClick={() => {
-                  setActionError(null)
-                  setIsPayingOut(true)
-                }}
-              >
-                <Icon name="out" size={14} />
-                {t(
-                  withdrawal.payoutStatus === 'FAILED'
-                    ? 'withdrawals.payout.retry'
-                    : 'withdrawals.payout.action',
-                )}
-              </button>
-            )}
-            {canProcess && (
-              <button
-                type="button"
-                className={`${ui.btn} ${canPayout ? ui.btnSecondary : ui.btnPrimary} ${ui.btnSm}`}
-                onClick={() => setPendingAction('process')}
-              >
-                <Icon name="check" strokeWidth={2.4} />
-                {t('withdrawals.detail.process')}
-              </button>
-            )}
-            {canCancel && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-                onClick={() => setPendingAction('cancel')}
-              >
-                {t('withdrawals.detail.cancel')}
-              </button>
-            )}
-          </div>
-        )}
+        <div className={ui.actions}>
+          <WithdrawalStatusPill status={withdrawal.status} />
+          {withdrawal.selfApproved && <SelfApprovedPill />}
+        </div>
+        {!isRejecting && <ActionBar main={mainActions} more={moreActions} />}
       </header>
 
       {withdrawal.status === 'PENDING' && canValidate && ownDecisionBlocked && (

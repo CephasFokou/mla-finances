@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
+import { ActionBar } from '../../components/ui/ActionBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { useProjectBalanceQuery } from '../../features/contributions/hooks'
@@ -262,50 +263,45 @@ export function ProjectDetailPage() {
           <h1>{project.name}</h1>
           <p>{t('projects.detail.createdAt', { date: formatDateTime(project.createdAt) })}</p>
         </div>
-        {!isEditing && (
-          <div className={ui.actions}>
-            <ProjectStatusPill status={project.status} />
-            {canManage && !isArchived && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-                onClick={startEditing}
-              >
-                <Icon name="edit" />
-                {t('projects.detail.edit')}
-              </button>
-            )}
-            {canManage && project.status === 'DRAFT' && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
-                onClick={() => setPendingAction('activate')}
-              >
-                <Icon name="check" strokeWidth={2.4} />
-                {t('projects.detail.activate')}
-              </button>
-            )}
-            {canManage && project.status === 'ACTIVE' && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
-                onClick={() => setPendingAction('complete')}
-              >
-                <Icon name="check" strokeWidth={2.4} />
-                {t('projects.detail.complete')}
-              </button>
-            )}
-            {canManage && !isArchived && (
-              <button
-                type="button"
-                className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm}`}
-                onClick={() => setPendingAction('archive')}
-              >
-                <Icon name="x" strokeWidth={2.4} />
-                {t('projects.detail.archive')}
-              </button>
-            )}
-          </div>
+        <div className={ui.actions}>
+          <ProjectStatusPill status={project.status} />
+        </div>
+        {!isEditing && canManage && !isArchived && (
+          <ActionBar
+            main={[
+              ...(project.status === 'DRAFT'
+                ? [
+                    {
+                      key: 'activate',
+                      label: t('projects.detail.activate'),
+                      icon: 'check' as const,
+                      tone: 'primary' as const,
+                      onClick: () => setPendingAction('activate'),
+                    },
+                  ]
+                : []),
+              ...(project.status === 'ACTIVE'
+                ? [
+                    {
+                      key: 'complete',
+                      label: t('projects.detail.complete'),
+                      icon: 'check' as const,
+                      onClick: () => setPendingAction('complete'),
+                    },
+                  ]
+                : []),
+              { key: 'edit', label: t('projects.detail.edit'), icon: 'edit', onClick: startEditing },
+            ]}
+            more={[
+              {
+                key: 'archive',
+                label: t('projects.detail.archive'),
+                icon: 'x',
+                tone: 'danger',
+                onClick: () => setPendingAction('archive'),
+              },
+            ]}
+          />
         )}
       </header>
 
