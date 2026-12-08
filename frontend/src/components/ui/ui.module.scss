@@ -32,6 +32,12 @@
 }
 
 .backLink {
+  @include bp.phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -353,6 +359,10 @@
     padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
+
+    @include bp.phone {
+      min-height: 44px;
+    }
 
     &:hover {
       color: var(--color-ink);

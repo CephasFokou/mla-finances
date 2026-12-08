@@ -89,6 +89,10 @@
     padding: 6px 14px;
     min-height: 36px;
     cursor: pointer;
+
+    @include bp.phone {
+      min-height: 44px;
+    }
   }
 
   button + button {

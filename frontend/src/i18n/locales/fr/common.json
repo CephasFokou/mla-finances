@@ -258,8 +258,8 @@
       "DIRECT": "En direct"
     },
     "totals": {
-      "total_one": "{{count}} don au total",
-      "total_other": "{{count}} dons au total",
+      "total_one": "{{count}} entrée au total",
+      "total_other": "{{count}} entrées au total",
       "online_one": "dont {{count}} en ligne",
       "online_other": "dont {{count}} en ligne",
       "direct_one": "dont {{count}} en direct",

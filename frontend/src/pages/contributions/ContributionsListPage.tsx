@@ -6,11 +6,7 @@ import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { contributionsApi } from '../../features/contributions/api'
 import { useContributionsQuery, useContributionsSummaryQuery } from '../../features/contributions/hooks'
-import type {
-  ContributionFilters,
-  ContributionOrigin,
-  MovementType,
-} from '../../features/contributions/types'
+import type { ContributionFilters, ContributionOrigin } from '../../features/contributions/types'
 import {
   useCategoriesQuery,
   usePaymentChannelsQuery,
@@ -24,7 +20,6 @@ import styles from './ContributionsListPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
 
 const PAGE_SIZE = 20
-const MOVEMENT_TYPES: MovementType[] = ['STANDARD', 'ADJUSTMENT', 'TRANSFER']
 const ORIGINS: ContributionOrigin[] = ['ONLINE', 'DIRECT']
 
 // Le sélecteur « Enveloppe » fusionne projets et catégories : la valeur encode le type ("p:12" / "c:3").
@@ -53,14 +48,12 @@ export function ContributionsListPage() {
     return o === 'ONLINE' || o === 'DIRECT' ? o : ''
   })
   const [channelId, setChannelId] = useState('')
-  const [movementType, setMovementType] = useState('')
   const [nature, setNature] = useState('')
 
   const activeFilters: ContributionFilters = {
     periodMonth: periodMonth || undefined,
     ...parseEnvelope(envelope),
     paymentChannelId: channelId ? Number(channelId) : undefined,
-    movementType: (movementType || undefined) as MovementType | undefined,
     nature: (nature || undefined) as MovementNature | undefined,
     origin: (origin || undefined) as ContributionOrigin | undefined,
   }
@@ -75,7 +68,7 @@ export function ContributionsListPage() {
   const { data: categories } = useCategoriesQuery()
   const { data: channels } = usePaymentChannelsQuery()
 
-  const hasFilters = !!(periodMonth || envelope || channelId || movementType || nature || origin)
+  const hasFilters = !!(periodMonth || envelope || channelId || nature || origin)
 
   const setFilter = (setter: (value: string) => void) => (value: string) => {
     setPage(0)
@@ -87,7 +80,6 @@ export function ContributionsListPage() {
     setPeriodMonth('')
     setEnvelope('')
     setChannelId('')
-    setMovementType('')
     setNature('')
     setOrigin('')
   }
@@ -187,17 +179,6 @@ export function ContributionsListPage() {
             {[...INFLOW_NATURES, 'TRANSFER' as const].map((n) => (
               <option key={n} value={n}>
                 {t(`nature.${n}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.filter}>
-          <span>{t('contributions.filters.movement')}</span>
-          <select value={movementType} onChange={(e) => setFilter(setMovementType)(e.target.value)}>
-            <option value="">{t('contributions.filters.allMasculine')}</option>
-            {MOVEMENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`contributions.movement.${type}`)}
               </option>
             ))}
           </select>
