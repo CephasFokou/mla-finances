@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { canAccess, type Section } from '../../app/access'
 import { useReminderAttentionQuery } from '../../features/reminders/hooks'
@@ -17,15 +17,19 @@ interface NavItem {
 }
 
 /**
- * Coquille de l'application back-office (barre latérale + barre supérieure + contenu), reprise des
- * maquettes Stitch. Le méta-bandeau horizontal des maquettes n'en fait pas partie : c'était un outil
- * de revue.
+ * Coquille du back-office. Ordinateur : barre latérale + barre supérieure. Téléphone et tablette
+ * (≤ 1024 px) : allure d'application native, avec une barre du haut (flèche retour sur les pages
+ * de détail), une barre d'onglets en bas (4 sections + « Plus »), une feuille « Plus » pour le reste
+ * et un bouton « + » flottant sur les listes.
  */
 export function AppLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [menuOpen, setMenuOpen] = useState(false)
+  // La feuille « Plus » est liée à la page où on l'a ouverte : changer de page la ferme.
+  const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null)
+  const moreOpen = moreOpenOn === pathname
+  const setMoreOpen = (open: boolean) => setMoreOpenOn(open ? pathname : null)
   const currentUser = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
   const permissions = currentUser?.permissions ?? []
@@ -59,15 +63,21 @@ export function AppLayout() {
   const navItems = allNavItems.filter((item) => canAccess(permissions, item.section))
 
   // Le titre de la barre supérieure suit la section courante (la plus longue correspondance).
-  const currentLabel =
-    [...navItems]
-      .reverse()
-      .find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)))?.label ??
-    t('nav.dashboard')
+  const current = [...navItems]
+    .reverse()
+    .find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)))
+  const currentLabel = current?.label ?? t('nav.dashboard')
+  // Page de détail ou formulaire : on affiche une flèche retour à la place du titre seul.
+  const isDeep = !!current && pathname !== current.to
+
+  const tabItems = navItems.filter((item) => TAB_PATHS.includes(item.to))
+  const moreItems = navItems.filter((item) => !TAB_PATHS.includes(item.to))
+  const moreActive = moreItems.some((item) => pathname.startsWith(item.to))
+  const fab = FAB.find((f) => f.list === pathname && permissions.includes(f.permission))
 
   return (
     <div className={styles.shell}>
-      <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ''}`}>
+      <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <div className={styles.crest}>
             <IccLogo letterColor="#FFFFFF" />
@@ -83,7 +93,6 @@ export function AppLayout() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              onClick={() => setMenuOpen(false)}
               className={({ isActive }) => (isActive ? `${styles.navLink} ${styles.active}` : styles.navLink)}
             >
               <Icon name={item.icon} size={17} />
@@ -103,15 +112,16 @@ export function AppLayout() {
 
       <div className={styles.main}>
         <header className={styles.topbar}>
-          <button
-            type="button"
-            className={styles.hamburger}
-            aria-label={t('nav.toggleMenu')}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Icon name="menu" size={18} />
-          </button>
+          {isDeep && (
+            <button
+              type="button"
+              className={styles.back}
+              aria-label={t('nav.back')}
+              onClick={() => navigate(current.to)}
+            >
+              <Icon name="arrowLeft" size={20} />
+            </button>
+          )}
           <h2 className={styles.title}>{currentLabel}</h2>
           <div className={styles.account}>
             {currentUser && <span className={styles.accountName}>{currentUser.fullName}</span>}
@@ -125,6 +135,95 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      {fab && (
+        <Link to={fab.to} className={styles.fab} aria-label={t(fab.label)}>
+          <Icon name="plus" size={26} strokeWidth={2.4} />
+        </Link>
+      )}
+
+      <nav className={styles.tabbar} aria-label={t('nav.main')}>
+        {tabItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabOn}` : styles.tab)}
+          >
+            <Icon name={item.icon} size={22} />
+            <span>{t(`nav.short.${item.section}`, { defaultValue: item.label })}</span>
+          </NavLink>
+        ))}
+        {moreItems.length > 0 && (
+          <button
+            type="button"
+            className={moreActive || moreOpen ? `${styles.tab} ${styles.tabOn}` : styles.tab}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(!moreOpen)}
+          >
+            <Icon name="menu" size={22} />
+            <span>{t('nav.short.more')}</span>
+            {attentionCount > 0 && <i className={styles.tabBadge}>{attentionCount}</i>}
+          </button>
+        )}
+      </nav>
+
+      {moreOpen && (
+        <div className={styles.sheetBackdrop} onClick={() => setMoreOpen(false)}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-label={t('nav.short.more')}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className={styles.sheetGrip} aria-hidden="true" />
+            {currentUser && <p className={styles.sheetUser}>{currentUser.fullName}</p>}
+            <ul className={styles.sheetList}>
+              {moreItems.map((item) => (
+                <li key={item.to}>
+                  <NavLink to={item.to} className={styles.sheetItem}>
+                    <span className={styles.sheetIcon}>
+                      <Icon name={item.icon} size={20} />
+                    </span>
+                    {item.label}
+                    {item.to === '/reminders' && attentionCount > 0 && (
+                      <span className={styles.navBadge}>{attentionCount}</span>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <button type="button" className={styles.sheetItem} onClick={handleLogout}>
+                  <span className={styles.sheetIcon}>
+                    <Icon name="out" size={20} />
+                  </span>
+                  {t('nav.logout')}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
+
+/** Sections de la barre d'onglets (téléphone) ; les autres vont dans « Plus ». */
+const TAB_PATHS = ['/', '/contributions', '/withdrawals', '/projects']
+
+/** Bouton « + » flottant : sur quelle liste, vers quel formulaire, avec quelle permission. */
+const FAB = [
+  {
+    list: '/contributions',
+    to: '/contributions/new',
+    permission: 'MANAGE_CONTRIBUTIONS',
+    label: 'contributions.new',
+  },
+  {
+    list: '/withdrawals',
+    to: '/withdrawals/new',
+    permission: 'MANAGE_WITHDRAWALS',
+    label: 'withdrawals.new',
+  },
+  { list: '/projects', to: '/projects/new', permission: 'MANAGE_PROJECTS', label: 'projects.new' },
+]

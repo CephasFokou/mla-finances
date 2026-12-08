@@ -11,13 +11,21 @@
     "reports": "Rapports",
     "administration": "Administration",
     "media": "Médias & bannières",
-    "toggleMenu": "Ouvrir ou fermer le menu",
     "logout": "Se déconnecter",
     "paymentTransactions": "Dons en ligne",
     "members": "Membres",
     "reminders": "Relances",
     "remindersToRead_one": "{{count}} réponse à lire",
-    "remindersToRead_other": "{{count}} réponses à lire"
+    "remindersToRead_other": "{{count}} réponses à lire",
+    "back": "Retour",
+    "main": "Navigation principale",
+    "short": {
+      "dashboard": "Accueil",
+      "contributions": "Entrées",
+      "withdrawals": "Sorties",
+      "projects": "Collectes",
+      "more": "Plus"
+    }
   },
   "login": {
     "title": "Connexion",
@@ -183,7 +191,10 @@
       "allMasculine": "Tous",
       "categories": "Caisses",
       "projects": "Collectes",
-      "reset": "Réinitialiser les filtres"
+      "reset": "Réinitialiser les filtres",
+      "toggle": "Filtres",
+      "toggleCount_one": "Filtres ({{count}})",
+      "toggleCount_other": "Filtres ({{count}})"
     },
     "pagination": {
       "previous": "Précédent",
@@ -215,7 +226,13 @@
       "autoNotice": "Une fois enregistrés, le montant, le moyen de paiement, la caisse et les dates ne se modifient plus. En cas d'erreur, on annule l'entrée : une correction est ajoutée automatiquement.",
       "cancel": "Annuler",
       "submit": "Enregistrer l'entrée",
-      "genericError": "Une erreur est survenue. Réessayez."
+      "genericError": "Une erreur est survenue. Réessayez.",
+      "steps": {
+        "where": "Où va l'argent ?",
+        "who": "Qui donne, et combien ?",
+        "when": "Pour quel mois ?",
+        "check": "Une note ? (facultatif)"
+      }
     },
     "detail": {
       "back": "Retour",
@@ -264,7 +281,8 @@
       "online_other": "dont {{count}} en ligne",
       "direct_one": "dont {{count}} en direct",
       "direct_other": "dont {{count}} en direct"
-    }
+    },
+    "noNameLabel": "Nom non indiqué"
   },
   "projects": {
     "title": "Collectes & caisses",
@@ -495,7 +513,13 @@
       "activityHelp": "Pour une dépense de la caisse liée à une activité (sortie, réunion…) : elle sera comptée dans le rapport de cette activité.",
       "remark": "Remarque",
       "remarkHelp": "Une précision utile : justificatif, correction, contexte. Elle figure aussi sur le bon de sortie.",
-      "helpLabel": "Aide"
+      "helpLabel": "Aide",
+      "steps": {
+        "what": "D'où sort l'argent ?",
+        "amount": "Combien ?",
+        "why": "Pour quoi, pour qui ?",
+        "check": "Plus de détails (facultatif)"
+      }
     },
     "detail": {
       "back": "Retour",
@@ -1220,5 +1244,10 @@
     "invalid": "Vérifiez les valeurs : nombres entiers dans les bornes indiquées.",
     "error": "Impossible de charger les réglages des relances.",
     "genericError": "L'enregistrement a échoué."
+  },
+  "steps": {
+    "counter": "Étape {{n}} sur {{count}}",
+    "next": "Suivant",
+    "back": "Précédent"
   }
 }

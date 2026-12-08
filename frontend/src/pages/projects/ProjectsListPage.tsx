@@ -118,7 +118,7 @@ export function ProjectsListPage() {
         </div>
         {tab === 'projects' && canManage && (
           <div className={ui.actions}>
-            <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}>
+            <Link to="/projects/new" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm} ${ui.desktopOnly}`}>
               <Icon name="plus" strokeWidth={2.4} />
               {t('projects.new')}
             </Link>

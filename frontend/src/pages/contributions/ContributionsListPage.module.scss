@@ -136,7 +136,63 @@
     color: var(--color-accent);
   }
 
+  // Téléphone : les trois chiffres restent sur une ligne, en plus petit.
   @include bp.phone {
-    grid-template-columns: 1fr;
+    gap: var(--space-2);
+
+    > div {
+      padding: var(--space-2) var(--space-3);
+    }
+
+    span {
+      font-size: 0.72rem;
+    }
+
+    strong {
+      font-size: 0.95rem;
+    }
+  }
+}
+
+.filtersToggle {
+  display: none;
+
+  @include bp.phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+}
+
+// Ordinateur : les filtres restent dans la barre. Téléphone : repliés, en colonne une fois ouverts.
+.moreFilters {
+  display: contents;
+
+  @include bp.phone {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+
+    .filter {
+      justify-content: space-between;
+    }
+  }
+}
+
+.moreFiltersOpen {
+  @include bp.phone {
+    display: flex;
   }
 }

@@ -15,6 +15,10 @@
   h1 {
     font-size: 1.6rem;
     margin: 0 0 var(--space-1);
+
+    @include bp.phone {
+      font-size: 1.35rem;
+    }
   }
 
   p {
@@ -32,11 +36,7 @@
 }
 
 .backLink {
-  @include bp.phone {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
+  // Téléphone et tablette : la flèche retour est dans la barre du haut.
 
   display: inline-flex;
   align-items: center;
@@ -49,6 +49,16 @@
 
   &:hover {
     color: var(--color-ink);
+  }
+
+  @include bp.tablet {
+    display: none !important;
+  }
+
+  @include bp.phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 
@@ -123,11 +133,6 @@
   width: 32px;
   height: 32px;
 
-  @include bp.phone {
-    width: 44px;
-    height: 44px;
-  }
-
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -141,6 +146,11 @@
   &:hover {
     background: var(--color-surface-2);
     color: var(--color-ink);
+  }
+
+  @include bp.phone {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -525,5 +535,19 @@
 
   100% {
     background-position: 0 0;
+  }
+}
+
+// Masqué sur téléphone et tablette, où l'action passe par le bouton « + » flottant ou une icône.
+.desktopOnly {
+  @include bp.tablet {
+    display: none !important;
+  }
+}
+
+// Masqué sur téléphone (ex. tableau remplacé par des cartes).
+.phoneHidden {
+  @include bp.phone {
+    display: none !important;
   }
 }

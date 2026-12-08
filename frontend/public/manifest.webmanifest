@@ -1,0 +1,11 @@
+{
+  "name": "MLA Finance",
+  "short_name": "MLA Finance",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f3fa",
+  "theme_color": "#3a065b",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
