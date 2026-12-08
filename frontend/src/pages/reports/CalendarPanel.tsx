@@ -6,6 +6,7 @@ import ui from '../../components/ui/ui.module.scss'
 import { useMonthlyCalendarQuery } from '../../features/ledger/hooks'
 import type { CalendarRow } from '../../features/ledger/types'
 import { formatAmountCell } from '../../lib/format'
+import styles from './CalendarPanel.module.scss'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const MONTH_KEYS = [
@@ -54,7 +55,49 @@ export function CalendarPanel() {
       {isLoading && <div className={ui.skel} style={{ height: 320 }} />}
       {isError && <div className={`${ui.banner} ${ui.bannerRed}`}>{t('reports.error')}</div>}
       {data && (
-        <div className={`${ui.card} ${ui.cardFlush}`}>
+        <div className={`${ui.phoneOnly} ${styles.cards}`}>
+          {groups.map((group) => (
+            <section key={group.key}>
+              <h4 className={styles.groupTitle}>
+                {t(`memberRole.plural.${group.key}`)}
+                <span>{formatAmountCell(group.rows.reduce((sum, r) => sum + r.total, 0))}</span>
+              </h4>
+              {group.rows.map((row) => (
+                <div
+                  key={row.donorId}
+                  className={`${styles.card} ${row.memberStatus !== 'ACTIVE' ? styles.muted : ''}`}
+                >
+                  <div className={styles.cardHead}>
+                    <span className={styles.name}>{row.displayName}</span>
+                    <span className={styles.total}>
+                      {formatAmountCell(row.total)}
+                      <small>{t('reports.calendar.monthsShort', { count: row.monthsCount })}</small>
+                    </span>
+                  </div>
+                  {/* 12 cases : pleine si la personne a versé quelque chose pour ce mois. */}
+                  <div className={styles.months}>
+                    {row.amounts.map((amount, i) => (
+                      <span
+                        key={i}
+                        className={amount > 0 ? styles.paid : undefined}
+                        title={`${t(`dashboard.months.${MONTH_KEYS[i] ?? 'jan'}`)} : ${formatAmountCell(amount)}`}
+                      >
+                        {t(`dashboard.monthsShort.${MONTH_KEYS[i] ?? 'jan'}`).charAt(0)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          ))}
+          <div className={styles.grandTotal}>
+            <span>{t('reports.calendar.total')}</span>
+            <b>{formatAmountCell(data.totals.reduce((a, b) => a + b, 0))}</b>
+          </div>
+        </div>
+      )}
+      {data && (
+        <div className={`${ui.card} ${ui.cardFlush} ${ui.phoneHidden}`}>
           <div className={ui.tableWrap}>
             <table className={`${ui.table} ${ledger.denseTable}`}>
               <thead>

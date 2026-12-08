@@ -708,7 +708,9 @@
       "total": "Total",
       "monthsCount": "Nb mois",
       "unattributed": "Non attribué",
-      "note": "Montant versé par chacun pour chaque mois payé. Les membres partis ou pas encore intégrés sont grisés."
+      "note": "Montant versé par chacun pour chaque mois payé. Les membres partis ou pas encore intégrés sont grisés.",
+      "monthsShort_one": "{{count}} mois",
+      "monthsShort_other": "{{count}} mois"
     },
     "collections": {
       "name": "Collecte",

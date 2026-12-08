@@ -1,3 +1,5 @@
+@use '../../design-system/breakpoints' as bp;
+
 .tabPanel {
   margin-top: var(--space-4);
 }
@@ -120,4 +122,13 @@
   margin-top: var(--space-4);
   font-size: 0.9rem;
   color: var(--color-ink-soft);
+}
+
+// Historique sur téléphone : le résumé passe en pleine largeur, aligné à gauche.
+.auditSummary {
+  @include bp.phone {
+    display: block !important;
+    text-align: left !important;
+    margin-top: 4px;
+  }
 }

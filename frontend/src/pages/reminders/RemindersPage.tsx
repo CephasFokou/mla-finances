@@ -292,7 +292,7 @@ export function RemindersPage() {
         )}
         {!isLoading && !isError && rows.length > 0 && data && (
           <div className={ui.tableWrap}>
-            <table className={ui.table}>
+            <table className={`${ui.table} ${styles.remindTable}`}>
               <thead>
                 <tr>
                   <th className={styles.checkCell}>
@@ -324,25 +324,36 @@ export function RemindersPage() {
                         onChange={(e) => toggle(row.donorId, e.target.checked)}
                       />
                     </td>
-                    <td>
+                    <td className={styles.memberCell}>
                       <div className={ui.cellMain}>{row.label}</div>
                       <div className={ui.cellSub}>
                         {t(`reminders.role.${row.role}`)}
                         {' · '}
                         {row.hasEmail ? t('reminders.contact.email') : t('reminders.contact.noEmail')}
                       </div>
+                      {!row.canRemind && row.blockedReason && (
+                        <div className={`${styles.blockedPhone} ${ui.phoneOnly}`}>{row.blockedReason}</div>
+                      )}
                     </td>
                     {!isProject && (
-                      <td className={`${ui.num} ${ui.cellSub}`}>{formatFcfa(row.expectedAmount ?? 0)}</td>
+                      <td
+                        className={`${ui.num} ${ui.cellSub} ${styles.infoCell}`}
+                        data-label={t('reminders.columns.expected')}
+                      >
+                        {formatFcfa(row.expectedAmount ?? 0)}
+                      </td>
                     )}
-                    <td>
+                    <td
+                      className={styles.infoCell}
+                      data-label={t(isProject ? 'reminders.columns.project' : 'reminders.columns.month')}
+                    >
                       <span className={`${ui.pill} ${MONTH_PILL[row.monthStatus]}`}>
                         {t(
                           `${isProject ? 'reminders.projectStatus' : 'reminders.monthStatus'}.${row.monthStatus}`,
                         )}
                       </span>
                     </td>
-                    <td>
+                    <td className={styles.infoCell} data-label={t('reminders.columns.lastReminder')}>
                       {row.lastReminderAt ? (
                         <>
                           <div className={ui.cellMain}>{formatDateTime(row.lastReminderAt)}</div>
@@ -366,7 +377,7 @@ export function RemindersPage() {
                         <span className={ui.cellSub}>—</span>
                       )}
                     </td>
-                    <td>
+                    <td className={styles.infoCell} data-label={t('reminders.columns.case')}>
                       {row.caseStatus ? (
                         <button type="button" className={styles.caseLink} onClick={() => setCaseFor(row)}>
                           <span className={`${ui.pill} ${CASE_PILL[row.caseStatus] ?? ui.pillGrey}`}>
@@ -387,7 +398,7 @@ export function RemindersPage() {
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className={styles.actionCell}>
                       <div className={styles.rowActions}>
                         <span title={row.blockedReason ?? undefined}>
                           <IconButton

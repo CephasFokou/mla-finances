@@ -251,3 +251,73 @@
     font-weight: 600;
   }
 }
+
+// Téléphone : une carte par membre — case à cocher | nom | bouton relancer, puis les détails.
+.remindTable {
+  @include bp.phone {
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      grid-template-areas: 'check main action';
+      column-gap: var(--space-2);
+      padding: 12px var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    td {
+      padding: 0 !important;
+      border: none !important;
+    }
+
+    .checkCell {
+      grid-area: check;
+      width: auto;
+      padding-top: 2px !important;
+    }
+
+    .memberCell {
+      grid-area: main;
+    }
+
+    .actionCell {
+      grid-area: action;
+
+      // La raison du blocage passe sous le nom (.blockedPhone), pas à côté du bouton.
+      .blockedReason {
+        display: none;
+      }
+    }
+
+    .infoCell {
+      grid-column: 2 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-top: 4px;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 0.8rem;
+        color: var(--color-ink-faint);
+        text-align: left;
+      }
+    }
+  }
+}
+
+.blockedPhone {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--color-amber);
+}

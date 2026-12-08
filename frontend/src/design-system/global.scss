@@ -112,3 +112,29 @@ button {
     transform: translateY(100%);
   }
 }
+
+// Données qui arrivent (après un squelette de chargement) : fondu doux. Les classes CSS Modules
+// étant renommées, on cible ce qui remplace les squelettes : tableaux, listes, cartes de chiffres.
+table,
+ul,
+[class*='_card_'],
+[class*='_kpiRow_'],
+[class*='_emptyState_'] {
+  animation: fade-in 0.3s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table,
+  ul,
+  [class*='_card_'],
+  [class*='_kpiRow_'],
+  [class*='_emptyState_'] {
+    animation: none;
+  }
+}
