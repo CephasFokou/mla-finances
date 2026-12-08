@@ -8,6 +8,7 @@ import { useAuthStore } from '../../store/authStore'
 import { IccLogo } from '../brand/IccLogo'
 import { Icon, type IconName } from '../ui/Icon'
 import styles from './AppLayout.module.scss'
+import { LoadingBar } from './LoadingBar'
 
 interface NavItem {
   section: Section
@@ -77,6 +78,7 @@ export function AppLayout() {
 
   return (
     <div className={styles.shell}>
+      <LoadingBar />
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <div className={styles.crest}>
@@ -132,7 +134,10 @@ export function AppLayout() {
           </div>
         </header>
         <main className={styles.content}>
-          <Outlet />
+          {/* Clé = adresse : chaque nouvelle page arrive en fondu. */}
+          <div key={pathname} className={styles.page}>
+            <Outlet />
+          </div>
         </main>
       </div>
 

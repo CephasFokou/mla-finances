@@ -19,7 +19,7 @@ export function CollectionsPanel() {
       {data && (
         <div className={`${ui.card} ${ui.cardFlush}`}>
           <div className={ui.tableWrap}>
-            <table className={`${ui.table} ${ledger.denseTable}`}>
+            <table className={`${ui.table} ${ledger.denseTable} ${ui.stackTable}`}>
               <thead>
                 <tr>
                   <th>{t('reports.collections.name')}</th>
@@ -41,20 +41,31 @@ export function CollectionsPanel() {
                       </Link>
                       {row.description && <div className={ui.cellSub}>{row.description}</div>}
                     </td>
-                    <td>
+                    <td data-label={t('reports.collections.status')}>
                       <ProjectStatusPill status={row.status} />
                     </td>
-                    <td>
+                    <td data-label={t('reports.collections.period')}>
                       {row.firstMovementDate ? formatDate(row.firstMovementDate) : '–'}
                       {row.lastMovementDate && row.lastMovementDate !== row.firstMovementDate
                         ? ` → ${formatDate(row.lastMovementDate)}`
                         : ''}
                     </td>
-                    <td className={ui.num}>{row.contributionsCount}</td>
-                    <td className={ui.num}>{formatAmountCell(row.collected)}</td>
-                    <td className={ui.num}>{formatAmountCell(row.otherInflows)}</td>
-                    <td className={ui.num}>{formatAmountCell(row.used)}</td>
-                    <td className={`${ui.num} ${row.remaining < 0 ? ledger.negative : ''}`}>
+                    <td className={ui.num} data-label={t('reports.collections.count')}>
+                      {row.contributionsCount}
+                    </td>
+                    <td className={ui.num} data-label={t('reports.collections.collected')}>
+                      {formatAmountCell(row.collected)}
+                    </td>
+                    <td className={ui.num} data-label={t('reports.collections.otherInflows')}>
+                      {formatAmountCell(row.otherInflows)}
+                    </td>
+                    <td className={ui.num} data-label={t('reports.collections.used')}>
+                      {formatAmountCell(row.used)}
+                    </td>
+                    <td
+                      className={`${ui.num} ${row.remaining < 0 ? ledger.negative : ''}`}
+                      data-label={t('reports.collections.remaining')}
+                    >
                       <b>{formatAmountCell(row.remaining)}</b>
                     </td>
                   </tr>

@@ -31,7 +31,7 @@ export function WithdrawalHistoryPanel() {
       {!isLoading && rows.length === 0 && <p className={styles.kNote}>{t('dashboard.outs.empty')}</p>}
       {rows.length > 0 && (
         <div className={ui.tableWrap}>
-          <table className={`${ui.table} ${ledger.denseTable}`}>
+          <table className={`${ui.table} ${ledger.denseTable} ${ui.stackTable}`}>
             <thead>
               <tr>
                 <th>{t('dashboard.outs.date')}</th>
@@ -45,18 +45,22 @@ export function WithdrawalHistoryPanel() {
             <tbody>
               {rows.map((w) => (
                 <tr key={w.id}>
-                  <td>{formatDate(w.operationDate ?? w.requestedAt.slice(0, 10))}</td>
-                  <td>{w.project?.name ?? w.category?.name ?? '–'}</td>
+                  <td data-label={t('dashboard.outs.date')}>
+                    {formatDate(w.operationDate ?? w.requestedAt.slice(0, 10))}
+                  </td>
+                  <td data-label={t('dashboard.outs.from')}>{w.project?.name ?? w.category?.name ?? '–'}</td>
                   <td>
                     <Link to={`/withdrawals/${w.id}`}>{w.reason}</Link>
                   </td>
-                  <td>{personLabel(w.person)}</td>
-                  <td>
+                  <td data-label={t('dashboard.outs.to')}>{personLabel(w.person)}</td>
+                  <td data-label={t('dashboard.outs.how')}>
                     {w.payoutStatus === 'COMPLETED'
                       ? t('dashboard.outs.online')
                       : (w.paymentChannel?.label ?? t('dashboard.outs.manual'))}
                   </td>
-                  <td className={`${ui.num} ${ui.cellMain}`}>{formatAmountCell(w.amount)}</td>
+                  <td className={`${ui.num} ${ui.cellMain}`} data-label={t('dashboard.outs.amount')}>
+                    {formatAmountCell(w.amount)}
+                  </td>
                 </tr>
               ))}
             </tbody>

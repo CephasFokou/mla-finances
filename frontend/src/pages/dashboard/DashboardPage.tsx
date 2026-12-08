@@ -305,7 +305,7 @@ function MonthlyTable({ data, year }: { data: LedgerSummary; year: number }) {
         <h2 id="table-title">{t('dashboard.lead.tableTitle')}</h2>
       </div>
       <div className={ui.tableWrap}>
-        <table className={`${ui.table} ${ledger.denseTable}`}>
+        <table className={`${ui.table} ${ledger.denseTable} ${ui.stackTable}`}>
           <thead>
             <tr>
               <th>{t('dashboard.monthly.month')}</th>
@@ -324,15 +324,31 @@ function MonthlyTable({ data, year }: { data: LedgerSummary; year: number }) {
               return (
                 <tr key={m.month} className={future ? ledger.muted : undefined}>
                   <td>{t(`dashboard.months.${MONTH_KEYS[index] ?? 'jan'}`)}</td>
-                  <td className={ui.num}>
+                  <td className={ui.num} data-label={t('dashboard.monthly.responsables')}>
                     {m.responsablesContributors} / {data.activeResponsablesCount}
                   </td>
-                  <td className={ui.num}>{formatAmountCell(m.responsablesAmount)}</td>
-                  <td className={ui.num}>{m.membersContributors}</td>
-                  <td className={ui.num}>{formatAmountCell(m.membersAmount)}</td>
-                  <td className={ui.num}>{formatAmountCell(m.total)}</td>
-                  <td className={ui.num}>{formatPercent(m.responsablesShare)}</td>
-                  <td className={ui.num}>
+                  <td
+                    className={`${ui.num} ${ui.phoneHidden}`}
+                    data-label={t('dashboard.monthly.responsablesAmount')}
+                  >
+                    {formatAmountCell(m.responsablesAmount)}
+                  </td>
+                  <td className={`${ui.num} ${ui.phoneHidden}`} data-label={t('dashboard.monthly.members')}>
+                    {m.membersContributors}
+                  </td>
+                  <td
+                    className={`${ui.num} ${ui.phoneHidden}`}
+                    data-label={t('dashboard.monthly.membersAmount')}
+                  >
+                    {formatAmountCell(m.membersAmount)}
+                  </td>
+                  <td className={ui.num} data-label={t('dashboard.monthly.total')}>
+                    {formatAmountCell(m.total)}
+                  </td>
+                  <td className={ui.num} data-label={t('dashboard.monthly.share')}>
+                    {formatPercent(m.responsablesShare)}
+                  </td>
+                  <td className={ui.num} data-label={t('dashboard.monthly.balance')}>
                     {future || m.mainFundBalanceEndOfMonth === null
                       ? '–'
                       : formatAmountCell(m.mainFundBalanceEndOfMonth)}
@@ -342,14 +358,27 @@ function MonthlyTable({ data, year }: { data: LedgerSummary; year: number }) {
             })}
             <tr className={ledger.totalRow}>
               <td>{t('dashboard.monthly.year', { year })}</td>
-              <td className={ui.num}>
+              <td className={ui.num} data-label={t('dashboard.monthly.responsables')}>
                 {data.yearTotals.responsablesContributors} / {data.activeResponsablesCount}
               </td>
-              <td className={ui.num}>{formatAmountCell(data.yearTotals.responsablesAmount)}</td>
-              <td className={ui.num}>{data.yearTotals.membersContributors}</td>
-              <td className={ui.num}>{formatAmountCell(data.yearTotals.membersAmount)}</td>
-              <td className={ui.num}>{formatAmountCell(data.yearTotals.total)}</td>
-              <td className={ui.num}>{formatPercent(data.yearTotals.responsablesShare)}</td>
+              <td
+                className={`${ui.num} ${ui.phoneHidden}`}
+                data-label={t('dashboard.monthly.responsablesAmount')}
+              >
+                {formatAmountCell(data.yearTotals.responsablesAmount)}
+              </td>
+              <td className={`${ui.num} ${ui.phoneHidden}`} data-label={t('dashboard.monthly.members')}>
+                {data.yearTotals.membersContributors}
+              </td>
+              <td className={`${ui.num} ${ui.phoneHidden}`} data-label={t('dashboard.monthly.membersAmount')}>
+                {formatAmountCell(data.yearTotals.membersAmount)}
+              </td>
+              <td className={ui.num} data-label={t('dashboard.monthly.total')}>
+                {formatAmountCell(data.yearTotals.total)}
+              </td>
+              <td className={ui.num} data-label={t('dashboard.monthly.share')}>
+                {formatPercent(data.yearTotals.responsablesShare)}
+              </td>
               <td />
             </tr>
           </tbody>

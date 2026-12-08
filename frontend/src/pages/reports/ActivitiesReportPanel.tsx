@@ -18,7 +18,7 @@ export function ActivitiesReportPanel() {
       {data && (
         <div className={`${ui.card} ${ui.cardFlush}`}>
           <div className={ui.tableWrap}>
-            <table className={`${ui.table} ${ledger.denseTable}`}>
+            <table className={`${ui.table} ${ledger.denseTable} ${ui.stackTable}`}>
               <thead>
                 <tr>
                   <th>{t('activities.name')}</th>
@@ -36,27 +36,35 @@ export function ActivitiesReportPanel() {
                       <span className={ui.cellMain}>{row.activity.name}</span>
                       {row.activity.comment && <div className={ui.cellSub}>{row.activity.comment}</div>}
                     </td>
-                    <td>
+                    <td data-label={t('activities.date')}>
                       {row.activity.periodLabel ||
                         (row.activity.eventDate ? formatDate(row.activity.eventDate) : '–')}
                     </td>
-                    <td>
+                    <td data-label={t('activities.status')}>
                       <span
                         className={`${ui.pill} ${row.activity.status === 'COMPLETED' ? ui.pillGrey : ui.pillAmber}`}
                       >
                         {t(`activityStatus.${row.activity.status}`)}
                       </span>
                     </td>
-                    <td className={ui.num}>{formatAmountCell(row.expenses)}</td>
-                    <td className={ui.num}>{formatAmountCell(row.returns)}</td>
-                    <td className={ui.num}>
+                    <td className={ui.num} data-label={t('reports.activities.expenses')}>
+                      {formatAmountCell(row.expenses)}
+                    </td>
+                    <td className={ui.num} data-label={t('reports.activities.returns')}>
+                      {formatAmountCell(row.returns)}
+                    </td>
+                    <td className={ui.num} data-label={t('reports.activities.netCost')}>
                       <b>{formatAmountCell(row.netCost)}</b>
                     </td>
                   </tr>
                 ))}
                 <tr className={ledger.totalRow}>
-                  <td colSpan={5}>{t('reports.activities.total')}</td>
-                  <td className={ui.num}>{formatAmountCell(total)}</td>
+                  <td colSpan={5} className={ui.phoneHidden}>
+                    {t('reports.activities.total')}
+                  </td>
+                  <td className={ui.num} data-label={t('reports.activities.total')}>
+                    {formatAmountCell(total)}
+                  </td>
                 </tr>
               </tbody>
             </table>

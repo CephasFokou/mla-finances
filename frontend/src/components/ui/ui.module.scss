@@ -583,3 +583,69 @@
     display: none !important;
   }
 }
+
+// Affiché seulement sur téléphone (pendant de .phoneHidden).
+.phoneOnly {
+  display: none !important;
+
+  @include bp.phone {
+    display: block !important;
+  }
+}
+
+// Téléphone : un tableau « empilé » devient une liste de cartes. La première cellule sert de titre ;
+// les suivantes affichent leur libellé (attribut data-label) à gauche et la valeur à droite.
+.stackTable {
+  @include bp.phone {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    // La cellule sans libellé (le titre de la carte) passe toujours en tête.
+    tr {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 12px var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding: 3px 0 !important;
+      border: none !important;
+      text-align: right;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      max-width: 48%;
+      text-align: left;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--color-ink-faint);
+    }
+
+    td:not([data-label]) {
+      order: -1;
+      display: block;
+      text-align: left;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    td:empty {
+      display: none;
+    }
+  }
+}

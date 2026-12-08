@@ -131,7 +131,7 @@ export function AuditLogPanel() {
 
         {!isLoading && !isError && data && data.content.length > 0 && (
           <div className={ui.tableWrap}>
-            <table className={ui.table}>
+            <table className={`${ui.table} ${ui.stackTable}`}>
               <thead>
                 <tr>
                   <th>{t('reports.audit.columns.occurredAt')}</th>
@@ -143,12 +143,12 @@ export function AuditLogPanel() {
                 {data.content.map((entry) => (
                   <tr key={entry.id}>
                     <td className={ui.cellSub}>{formatDateTime(entry.occurredAt)}</td>
-                    <td>
+                    <td data-label={t('reports.audit.columns.action')}>
                       <span className={`${ui.pill} ${pillClassFor(entry.action)}`}>
                         {t(`reports.audit.action.${entry.action}`)}
                       </span>
                     </td>
-                    <td className={ui.cellMain}>{entry.summary}</td>
+                    <td className={`${ui.cellMain} ${styles.auditSummary}`}>{entry.summary}</td>
                   </tr>
                 ))}
               </tbody>
