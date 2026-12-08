@@ -1,9 +1,11 @@
+@use '../../design-system/breakpoints' as bp;
+
 .shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
 
-  @media (max-width: 880px) {
+  @include bp.tablet {
     grid-template-columns: 1fr;
   }
 }
@@ -19,13 +21,13 @@
   top: 0;
   height: 100vh;
 
-  @media (max-width: 880px) {
+  @include bp.tablet {
     display: none;
   }
 }
 
 .sidebarOpen {
-  @media (max-width: 880px) {
+  @include bp.tablet {
     display: flex;
     position: fixed;
     inset: var(--topbar-height) 0 0 0;
@@ -119,6 +121,11 @@
   padding: 0 var(--space-6);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+
+  @include bp.phone {
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
 }
 
 .account {
@@ -134,7 +141,7 @@
   font-weight: 600;
   color: var(--color-ink-soft);
 
-  @media (max-width: 560px) {
+  @include bp.phone {
     display: none;
   }
 }
@@ -142,8 +149,24 @@
 .logout {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 6px 12px;
+
+  // Téléphone : l'icône seule, en carré de 44 px (le libellé reste lu par les lecteurs d'écran).
+  @include bp.phone {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -156,20 +179,19 @@
   }
 }
 
-.crumb {
-  font-size: 0.85rem;
-  color: var(--color-ink-faint);
-  font-weight: 600;
-}
-
 .title {
   font-size: 1.28rem;
+
+  @include bp.phone {
+    font-size: 1.1rem;
+  }
 }
 
 .hamburger {
   display: none;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -178,7 +200,7 @@
   justify-content: center;
   cursor: pointer;
 
-  @media (max-width: 880px) {
+  @include bp.tablet {
     display: flex;
   }
 }
@@ -187,7 +209,7 @@
   padding: var(--space-6);
   max-width: 1200px;
 
-  @media (max-width: 560px) {
+  @include bp.phone {
     padding: var(--space-4);
   }
 }

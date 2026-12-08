@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ui from '../../components/ui/ui.module.scss'
@@ -8,12 +7,14 @@ import { ReminderSettingsPanel } from './ReminderSettingsPanel'
 import { RolesPanel } from './RolesPanel'
 import styles from './AdministrationPage.module.scss'
 import { UsersPanel } from './UsersPanel'
+import { useTabParam } from '../../lib/useTabParam'
 
-type Tab = 'users' | 'roles' | 'channels' | 'monthly' | 'reminders'
+const TABS = ['users', 'roles', 'channels', 'monthly', 'reminders'] as const
+type Tab = (typeof TABS)[number]
 
 export function AdministrationPage() {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<Tab>('users')
+  const [tab, setTab] = useTabParam<Tab>(TABS, 'users')
 
   return (
     <section>

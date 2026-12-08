@@ -1,3 +1,5 @@
+@use '../../design-system/breakpoints' as bp;
+
 .skeletons {
   display: flex;
   flex-direction: column;
@@ -15,7 +17,7 @@
   gap: var(--space-4);
   align-items: start;
 
-  @media (max-width: 900px) {
+  @include bp.tablet {
     grid-template-columns: 1fr;
   }
 }
@@ -227,7 +229,7 @@
   gap: var(--space-4);
   margin-bottom: var(--space-2);
 
-  @media (max-width: 520px) {
+  @include bp.phone {
     grid-template-columns: 1fr;
   }
 }

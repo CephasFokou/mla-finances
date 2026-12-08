@@ -112,17 +112,12 @@ export function AppLayout() {
           >
             <Icon name="menu" size={18} />
           </button>
-          <div>
-            <div className={styles.crumb}>
-              {t('app.name')} / {currentLabel}
-            </div>
-            <h2 className={styles.title}>{currentLabel}</h2>
-          </div>
+          <h2 className={styles.title}>{currentLabel}</h2>
           <div className={styles.account}>
             {currentUser && <span className={styles.accountName}>{currentUser.fullName}</span>}
             <button type="button" className={styles.logout} onClick={handleLogout}>
               <Icon name="out" size={15} />
-              {t('nav.logout')}
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         </header>

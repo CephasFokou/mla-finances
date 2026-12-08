@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ui from '../../components/ui/ui.module.scss'
@@ -10,17 +9,19 @@ import { OverviewPanel } from './OverviewPanel'
 import { ProjectMonthlyPanel } from './ProjectMonthlyPanel'
 import styles from './ReportsPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
+import { useTabParam } from '../../lib/useTabParam'
 
-type Tab = 'calendar' | 'collections' | 'activities' | 'overview' | 'monthly' | 'audit'
+const TABS = ['calendar', 'collections', 'activities', 'overview', 'monthly', 'audit'] as const
+type Tab = (typeof TABS)[number]
 
 export function ReportsPage() {
   const { t } = useTranslation()
   const canSeeAudit = useHasPermission('VIEW_AUDIT_LOG')
-  const [tab, setTab] = useState<Tab>('calendar')
+  const [tab, setTab] = useTabParam<Tab>(TABS, 'collections')
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'calendar', label: t('reports.tabs.calendar') },
     { key: 'collections', label: t('reports.tabs.collections') },
+    { key: 'calendar', label: t('reports.tabs.calendar') },
     { key: 'activities', label: t('reports.tabs.activities') },
     { key: 'overview', label: t('reports.tabs.overview') },
     { key: 'monthly', label: t('reports.tabs.monthly') },

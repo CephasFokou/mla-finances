@@ -1,3 +1,5 @@
+@use '../../design-system/breakpoints' as bp;
+
 .wrap {
   position: relative;
   display: inline-flex;
@@ -17,6 +19,16 @@
   line-height: 1;
   cursor: help;
   padding: 0;
+  position: relative;
+
+  // Le rond reste petit, mais la zone à toucher fait 44 px sur téléphone.
+  @include bp.phone {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -13px;
+    }
+  }
   display: inline-flex;
   align-items: center;
   justify-content: center;

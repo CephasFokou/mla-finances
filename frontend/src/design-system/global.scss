@@ -1,4 +1,5 @@
 @use './tokens.scss';
+@use './breakpoints' as bp;
 
 * {
   box-sizing: border-box;
@@ -45,4 +46,31 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+// ---------- Téléphone ----------
+@include bp.phone {
+  :root {
+    --topbar-height: 56px;
+  }
+
+  // Safari (iPhone) zoome sur tout champ de moins de 16 px et la page reste zoomée : on impose 16 px,
+  // y compris dans les filtres « pastille » qui fixent leur propre taille (d'où !important).
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  // Zones à toucher d'au moins 44 px (recommandation Apple / Google).
+  input:not([type='checkbox']):not([type='radio']),
+  select {
+    min-height: 44px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px !important;
+    height: 22px !important;
+  }
 }
