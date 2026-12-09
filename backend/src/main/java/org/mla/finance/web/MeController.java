@@ -2,8 +2,10 @@ package org.mla.finance.web;
 
 import lombok.RequiredArgsConstructor;
 import org.mla.finance.service.MyHistoryService;
+import org.mla.finance.service.MyShortcutsService;
 import org.mla.finance.service.MyStatementService;
 import org.mla.finance.web.dto.MyHistoryResponse;
+import org.mla.finance.web.dto.MyShortcutsResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,10 +24,17 @@ public class MeController {
 
     private final MyHistoryService historyService;
     private final MyStatementService statementService;
+    private final MyShortcutsService shortcutsService;
 
     @GetMapping("/history")
     public MyHistoryResponse history(@RequestParam(required = false) Integer year) {
         return historyService.history(year);
+    }
+
+    /** Liens vers le site de don : sa contribution mensuelle libre, contribuer pour un autre membre, collectes en cours. */
+    @GetMapping("/shortcuts")
+    public MyShortcutsResponse shortcuts() {
+        return shortcutsService.shortcuts();
     }
 
     @GetMapping(value = "/statement.pdf", produces = MediaType.APPLICATION_PDF_VALUE)

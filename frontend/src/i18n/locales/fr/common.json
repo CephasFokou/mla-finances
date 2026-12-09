@@ -172,7 +172,7 @@
     },
     "tiles": {
       "cash": "Argent disponible",
-      "monthly": "Cotisations {{year}}",
+      "monthly": "Contributions mensuelles {{year}}",
       "share": "{{share}} par les responsables",
       "collections": "Collectes en cours",
       "collectionsHint_one": "{{count}} collecte ouverte",
@@ -1363,6 +1363,23 @@
     "unpaid": "Non versé",
     "suggested": "Montant habituel : {{amount}} par mois.",
     "entriesTitle": "Détail de mes versements",
-    "empty": "Aucun versement enregistré pour {{year}}."
+    "empty": "Aucun versement enregistré pour {{year}}.",
+    "shortcuts": {
+      "title": "Contribuer",
+      "payMine": "Ma contribution mensuelle libre",
+      "payMineLate_one": "{{count}} mois en retard ({{months}})",
+      "payMineLate_other": "{{count}} mois en retard ({{months}})",
+      "payMineAhead": "Vous êtes à jour : payer {{months}} d'avance",
+      "payMineAmount": "montant habituel {{amount}}",
+      "payOther": "Contribuer pour un autre membre",
+      "payOtherHint": "Contribution mensuelle libre d'un frère ou d'une sœur : choisissez son nom",
+      "site": "Voir le site des dons",
+      "siteHint": "Collectes, montants récoltés, ce que vos dons ont permis",
+      "collectionsTitle": "Collectes en cours",
+      "collectionsEmpty": "Aucune collecte en cours pour le moment.",
+      "collected": "{{amount}} récoltés · {{count}} participations",
+      "give": "Participer",
+      "newTab": "S'ouvre dans un nouvel onglet"
+    }
   }
 }

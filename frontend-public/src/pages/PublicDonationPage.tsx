@@ -29,6 +29,25 @@ function contributionTokenFromPath(): string | null {
   return match ? match[1]! : null
 }
 
+/**
+ * Raccourcis de l'espace membre du back-office : ?contribuer (contribution mensuelle, sans membre choisi),
+ * ?contribuer={id}&mois=2026-11,2026-12 (au nom du membre, mois cochés) ou ?collecte={id} (don à une collecte).
+ * Aucun secret : les identifiants des membres et des collectes sont déjà publics sur cette page.
+ */
+type QueryEntry =
+  | { kind: 'monthly'; memberId: number | null; months: string[] }
+  | { kind: 'collection'; collectionId: number }
+
+function entryFromQuery(): QueryEntry | null {
+  const params = new URLSearchParams(window.location.search)
+  const collecte = params.get('collecte')
+  if (collecte && /^\d{1,12}$/.test(collecte)) return { kind: 'collection', collectionId: Number(collecte) }
+  if (!params.has('contribuer')) return null
+  const id = params.get('contribuer') ?? ''
+  const months = (params.get('mois') ?? '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m))
+  return { kind: 'monthly', memberId: /^\d{1,12}$/.test(id) ? Number(id) : null, months }
+}
+
 export function PublicDonationPage() {
   const { t, i18n } = useTranslation()
   const { data: collections, isLoading, isError } = usePublicCollectionsQuery()
@@ -43,6 +62,17 @@ export function PublicDonationPage() {
   useEffect(() => {
     if (linkToken && (link.isSuccess || link.isError)) window.history.replaceState(null, '', '/')
   }, [linkToken, link.isSuccess, link.isError])
+  const [entry, setEntry] = useState(() => entryFromQuery())
+  useEffect(() => {
+    if (entry) window.history.replaceState(null, '', '/')
+  }, [entry])
+  // Collecte demandée : le don s'ouvre dès que la liste est chargée, si elle est bien en cours.
+  const entryCollectionId =
+    entry?.kind === 'collection' &&
+    (collections ?? []).some((c) => c.id === entry.collectionId && c.state === 'OPEN')
+      ? entry.collectionId
+      : null
+  const entryMonthly = entry?.kind === 'monthly' && monthlyOffer?.enabled ? entry : null
   const projectLink = link.data?.reason === 'PROJECT' ? link.data : null
   const presetOpen = !!link.data && !projectLink && !!monthlyOffer && !presetDismissed
   // Relance d'une collecte : le don à cette collecte s'ouvre directement (montant libre), au nom du membre.
@@ -326,6 +356,30 @@ export function PublicDonationPage() {
           offer={monthlyOffer}
           preset={{ memberId: link.data.donorId, months: link.data.months }}
           onClose={() => setPresetDismissed(true)}
+        />
+      )}
+      {entryCollectionId !== null && (
+        <DonationDialog
+          onClose={() => setEntry(null)}
+          collections={open}
+          ribbonColor={ribbonColor}
+          initialCollectionId={entryCollectionId}
+          showMonthly={showMonthly}
+          onChooseMonthly={() => {
+            setEntry(null)
+            setMonthlyOpen(true)
+          }}
+        />
+      )}
+      {entryMonthly && monthlyOffer && (
+        <MonthlyContributionDialog
+          offer={monthlyOffer}
+          preset={
+            entryMonthly.memberId !== null
+              ? { memberId: entryMonthly.memberId, months: entryMonthly.months }
+              : undefined
+          }
+          onClose={() => setEntry(null)}
         />
       )}
       {monthlyOpen && monthlyOffer && (

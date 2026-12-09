@@ -51,7 +51,7 @@ export function MonthlyContributionDialog({
 
   const presetMember = preset ? offer.members.find((m) => m.id === preset.memberId) : undefined
   const presetMonths = preset?.months.filter((m) => offer.months.includes(m)) ?? []
-  const [step, setStep] = useState(presetMember && presetMonths.length > 0 ? 2 : 1)
+  const [step, setStep] = useState(presetMember ? 2 : 1)
   const [query, setQuery] = useState('')
   const [memberId, setMemberId] = useState<number | null>(presetMember?.id ?? null)
   const [months, setMonths] = useState<string[]>(
