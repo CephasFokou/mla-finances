@@ -268,37 +268,48 @@ function MobileMoneyGap({ balance }: { balance: MobileMoneyBalance }) {
 export function MobileMoneyBalanceCard({ balance }: { balance: MobileMoneyBalance }) {
   const { t } = useTranslation()
   if (!balance.enabled) return null
+  const reachable = balance.reachable && balance.available !== null
   return (
-    <div className={`${ui.card} ${styles.spaced}`}>
-      <div className={ui.cardHead}>
-        <h3>{t('withdrawals.payout.balance.title')}</h3>
-        {balance.asOf && (
-          <span className={ui.sub}>
-            {t('withdrawals.payout.balance.asOf', { date: formatDateTime(balance.asOf) })}
-          </span>
+    <>
+      {/* Téléphone : une seule ligne, pour que la liste des sorties reste visible sans défiler. */}
+      <p className={`${ui.phoneOnly} ${styles.mmLine}`}>
+        <Icon name={reachable ? 'coins' : 'alert'} size={15} />
+        <span>{t('withdrawals.payout.balance.title')}</span>
+        <strong className={reachable ? undefined : styles.mmOff}>
+          {reachable ? formatFcfa(balance.available ?? 0) : t('withdrawals.payout.balance.unavailableShort')}
+        </strong>
+      </p>
+      <div className={`${ui.card} ${styles.spaced} ${ui.phoneHidden}`}>
+        <div className={ui.cardHead}>
+          <h3>{t('withdrawals.payout.balance.title')}</h3>
+          {balance.asOf && (
+            <span className={ui.sub}>
+              {t('withdrawals.payout.balance.asOf', { date: formatDateTime(balance.asOf) })}
+            </span>
+          )}
+        </div>
+        {balance.reachable && balance.available !== null ? (
+          <>
+            <div className={styles.mmBalance}>
+              <div>
+                <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.available')}</div>
+                <div className={ui.kpiValue}>{formatFcfa(balance.available)}</div>
+              </div>
+              <div>
+                <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.reserved')}</div>
+                <div className={ui.kpiValue}>{formatFcfa(balance.reserved ?? 0)}</div>
+              </div>
+            </div>
+            <p className={ui.sub}>{t('withdrawals.payout.balance.hint')}</p>
+            <MobileMoneyGap balance={balance} />
+          </>
+        ) : (
+          <div className={`${ui.banner} ${ui.bannerAmber}`} role="status">
+            <Icon name="alert" size={17} />
+            <div>{t('withdrawals.payout.balance.unreachable')}</div>
+          </div>
         )}
       </div>
-      {balance.reachable && balance.available !== null ? (
-        <>
-          <div className={styles.mmBalance}>
-            <div>
-              <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.available')}</div>
-              <div className={ui.kpiValue}>{formatFcfa(balance.available)}</div>
-            </div>
-            <div>
-              <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.reserved')}</div>
-              <div className={ui.kpiValue}>{formatFcfa(balance.reserved ?? 0)}</div>
-            </div>
-          </div>
-          <p className={ui.sub}>{t('withdrawals.payout.balance.hint')}</p>
-          <MobileMoneyGap balance={balance} />
-        </>
-      ) : (
-        <div className={`${ui.banner} ${ui.bannerAmber}`} role="status">
-          <Icon name="alert" size={17} />
-          <div>{t('withdrawals.payout.balance.unreachable')}</div>
-        </div>
-      )}
-    </div>
+    </>
   )
 }

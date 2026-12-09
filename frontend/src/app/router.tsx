@@ -7,7 +7,9 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { SessionExpiredPage } from '../pages/auth/SessionExpiredPage'
 import { UnauthorizedPage } from '../pages/auth/UnauthorizedPage'
+import { ActivityPage } from '../pages/dashboard/ActivityPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
+import { CashPage, MovementsPage } from '../pages/dashboard/DashboardSubPages'
 import { ContributionsListPage } from '../pages/contributions/ContributionsListPage'
 import { ContributionFormPage } from '../pages/contributions/ContributionFormPage'
 import { ContributionDetailPage } from '../pages/contributions/ContributionDetailPage'
@@ -52,6 +54,30 @@ export const router = createBrowserRouter([
             element: (
               <RequireSection section="dashboard">
                 <DashboardPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'accueil/caisses',
+            element: (
+              <RequireSection section="dashboard">
+                <CashPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'accueil/activite',
+            element: (
+              <RequireSection section="dashboard">
+                <ActivityPage />
+              </RequireSection>
+            ),
+          },
+          {
+            path: 'accueil/mouvements',
+            element: (
+              <RequireSection section="dashboard">
+                <MovementsPage />
               </RequireSection>
             ),
           },

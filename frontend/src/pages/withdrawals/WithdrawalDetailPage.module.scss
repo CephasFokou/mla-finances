@@ -262,3 +262,31 @@
     }
   }
 }
+
+.mmLine {
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--space-3);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+
+  @include bp.phone {
+    display: flex !important;
+  }
+
+  strong {
+    margin-left: auto;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.mmOff {
+  color: var(--color-amber) !important;
+  font-weight: 600;
+}

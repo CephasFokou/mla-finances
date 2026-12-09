@@ -449,3 +449,58 @@
     }
   }
 }
+
+// Rond de chargement : apparaît après un court délai pour ne pas clignoter.
+.loader {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 6px 20px rgb(58 6 91 / 18%);
+  pointer-events: none;
+  animation: loaderIn 0.2s 0.2s ease-out both;
+
+  @media (min-width: 1025px) {
+    left: calc(50% + var(--sidebar-width) / 2);
+  }
+
+  span {
+    width: 26px;
+    height: 26px;
+    border: 3px solid var(--color-border-soft);
+    border-top-color: var(--color-brand);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+}
+
+@keyframes loaderIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Téléphone, page principale d'une section : la barre du haut porte déjà le titre, on ne le répète
+// pas en tête de page (la liste remonte d'autant).
+.topLevel {
+  @include bp.phone {
+    :global([class*='_pageHead_']) > div:first-child > h1 {
+      display: none;
+    }
+  }
+}

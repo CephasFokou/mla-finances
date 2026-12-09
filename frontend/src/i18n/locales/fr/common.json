@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "MLA Finance",
-    "church": "ICC — Yaoundé"
+    "church": "ICC — Yaoundé",
+    "loading": "Chargement…"
   },
   "nav": {
     "dashboard": "Accueil",
@@ -151,6 +152,37 @@
       "amount": "Montant",
       "online": "Mobile Money",
       "manual": "Non précisé"
+    },
+    "hello": "Bonjour {{name}}",
+    "helloAnon": "Bonjour",
+    "activity": {
+      "title": "Activité {{year}}"
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "in": "Entrée",
+      "out": "Sortie",
+      "transfer": "Transfert",
+      "collecte": "Collecte"
+    },
+    "tiles": {
+      "cash": "Argent disponible",
+      "cashHint": "Toutes caisses : voir le détail",
+      "monthly": "Cotisations {{year}}",
+      "share": "{{share}} par les responsables",
+      "collections": "Collectes en cours",
+      "collectionsHint_one": "{{count}} collecte ouverte",
+      "collectionsHint_other": "{{count}} collectes ouvertes",
+      "movements": "Derniers mouvements",
+      "movementsHint": "Entrées et sorties récentes",
+      "toApprove": "Sorties à valider",
+      "toApproveHint": "En attente de validation",
+      "online": "Dons en ligne",
+      "onlineHint": "À confirmer",
+      "reminders": "Relances",
+      "remindersHint": "Réponses à lire",
+      "reports": "Rapports",
+      "reportsHint": "Calendrier, collectes, journal"
     }
   },
   "contributions": {
@@ -625,7 +657,8 @@
         "gap": "Écart de {{amount}} avec ce que MLA Finance attend.",
         "gapExplain": "Causes habituelles : frais du jour pas encore comptés (relevé PawaPay importé vers 05:30 UTC, frais enregistrés à 07:00 UTC), don ou paiement en cours de confirmation, ou mouvement réaffecté dans la Trésorerie. S'il persiste après le prochain passage, comparez les mouvements du jour dans la Trésorerie.",
         "gapUnavailable": "Contrôle d'écart indisponible : date de bascule du MLA sur la Trésorerie inconnue (variable MLA_LEDGER_START).",
-        "since": "Depuis le {{date}}"
+        "since": "Depuis le {{date}}",
+        "unavailableShort": "indisponible"
       }
     },
     "tabs": {

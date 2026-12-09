@@ -26,6 +26,38 @@
     color: var(--color-ink-soft);
     font-size: 0.95rem;
   }
+
+  // Téléphone : titre et boutons sur une ligne ; les boutons secondaires avec icône deviennent
+  // des ronds à icône seule (le texte reste lu par les lecteurs d'écran).
+  @include bp.phone {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: var(--space-3);
+
+    > div:first-child {
+      min-width: 0;
+    }
+
+    p {
+      font-size: 0.85rem;
+    }
+
+    .actions {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+
+    .actions .btnSecondary:has(> svg) {
+      gap: 0;
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 0;
+    }
+  }
 }
 
 .actions {

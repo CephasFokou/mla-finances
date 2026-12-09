@@ -196,7 +196,7 @@ export function RemindersPage() {
       )}
 
       {data && (
-        <div className={ui.kpiRow}>
+        <div className={`${ui.kpiRow} ${styles.kpiStrip}`}>
           <Kpi
             label={t('reminders.kpi.upToDate')}
             value={`${data.summary.upToDate} / ${data.summary.members}`}
