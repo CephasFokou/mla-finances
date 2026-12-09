@@ -155,7 +155,7 @@ class WithdrawalVoucherAndSeparationTest {
     void mobileMoneyVoucherIsAReadableOnePagePdfWithoutFullNumber() throws Exception {
         Withdrawal w = processedByMobileMoney("MP261118.1000.A12345");
 
-        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(superAdmin, List.of())))
+        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(superAdmin, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
@@ -185,7 +185,7 @@ class WithdrawalVoucherAndSeparationTest {
         Withdrawal w = processedByMobileMoney(null);
         when(client.checkPayout(w.getPayoutId())).thenReturn(PayoutOutcome.completed("MP-LATE-777"));
 
-        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of())))
+        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
 
         assertThat(text(pdf)).contains("MP-LATE-777");
@@ -197,7 +197,7 @@ class WithdrawalVoucherAndSeparationTest {
         Withdrawal w = processedByMobileMoney(null);
         when(client.checkPayout(w.getPayoutId())).thenReturn(PayoutOutcome.unavailable("HTTP 503"));
 
-        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of())))
+        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
 
         assertThat(text(pdf)).contains("Non communiquée par l'opérateur");
@@ -212,7 +212,7 @@ class WithdrawalVoucherAndSeparationTest {
             .requestedAt(Instant.now()).decidedAt(Instant.now()).processedAt(Instant.now()).operationDate(LocalDate.now())
             .build());
 
-        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of())))
+        byte[] pdf = mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
                 org.hamcrest.Matchers.containsString("bon-decaissement-RET-" + w.getId() + ".pdf")))
@@ -227,7 +227,7 @@ class WithdrawalVoucherAndSeparationTest {
     @Test
     void voucherIsRefusedUntilTheWithdrawalIsProcessed() throws Exception {
         Withdrawal w = pending(treasurer);
-        mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of())))
+        mockMvc.perform(get("/api/v1/withdrawals/" + w.getId() + "/voucher.pdf").with(as(treasurer, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("décaissé")));
         assertThat(audits(w.getId(), "WITHDRAWAL_VOUCHER_DOWNLOADED")).isZero();
@@ -299,7 +299,7 @@ class WithdrawalVoucherAndSeparationTest {
         assertThat(audits(own.getId(), "APPROVE")).isEqualTo(1);
 
         String body = mockMvc.perform(get("/api/v1/withdrawals").param("selfApproved", "true").param("projectId",
-                String.valueOf(project.getId())).with(as(treasurer, List.of())))
+                String.valueOf(project.getId())).with(as(treasurer, List.of("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         JsonNode content = objectMapper.readTree(body).get("content");
         assertThat(content).hasSize(1);

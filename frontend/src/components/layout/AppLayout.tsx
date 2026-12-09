@@ -64,6 +64,7 @@ export function AppLayout() {
     },
     { section: 'administration', to: '/administration', label: t('nav.administration'), icon: 'gear' },
     { section: 'media', to: '/media', label: t('nav.media'), icon: 'image' },
+    { section: 'myHistory', to: '/mon-espace', label: t('nav.myHistory'), icon: 'file' },
   ]
   const navItems = allNavItems.filter((item) => canAccess(permissions, item.section))
 
@@ -213,18 +214,17 @@ export function AppLayout() {
             <span>{t(`nav.short.${item.section}`, { defaultValue: item.label })}</span>
           </NavLink>
         ))}
-        {moreItems.length > 0 && (
-          <button
-            type="button"
-            className={moreActive || moreOpen ? `${styles.tab} ${styles.tabOn}` : styles.tab}
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen(!moreOpen)}
-          >
-            <Icon name="menu" size={22} />
-            <span>{t('nav.short.more')}</span>
-            {attentionCount > 0 && <i className={styles.tabBadge}>{attentionCount}</i>}
-          </button>
-        )}
+        {/* Toujours présent : la feuille « Plus » porte aussi la déconnexion (compte membre compris). */}
+        <button
+          type="button"
+          className={moreActive || moreOpen ? `${styles.tab} ${styles.tabOn}` : styles.tab}
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen(!moreOpen)}
+        >
+          <Icon name="menu" size={22} />
+          <span>{t('nav.short.more')}</span>
+          {attentionCount > 0 && <i className={styles.tabBadge}>{attentionCount}</i>}
+        </button>
       </nav>
 
       {moreOpen && (
@@ -312,7 +312,7 @@ const SHORTCUTS: { to: string; icon: IconName; label: string; permissions: strin
 ]
 
 /** Sections de la barre d'onglets (téléphone) ; les autres vont dans « Plus ». */
-const TAB_PATHS = ['/', '/contributions', '/withdrawals', '/projects']
+const TAB_PATHS = ['/', '/contributions', '/withdrawals', '/projects', '/mon-espace']
 
 /** Bouton « + » flottant : sur quelle liste, vers quel formulaire, avec quelle permission. */
 const FAB = [

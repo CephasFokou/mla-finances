@@ -63,6 +63,21 @@ public class EmailService {
         );
     }
 
+    /** Invitation d'un membre à son espace : il y verra seulement son historique et son relevé. */
+    public void sendMemberInvitationEmail(User user, String invitationToken) {
+        String link = frontendBaseUrl + "/activate?token=" + invitationToken;
+        String name = org.springframework.web.util.HtmlUtils.htmlEscape(user.getFullName());
+        send(
+            user.getEmail(),
+            "Votre espace membre — MLA Finance",
+            "<p>Bonjour " + name + ",</p>"
+                + "<p>Le MLA vous ouvre un espace personnel : vous y verrez vos contributions mois par mois "
+                + "et pourrez télécharger votre relevé. Choisissez votre mot de passe pour l'activer :</p>"
+                + "<p><a href=\"" + link + "\">" + link + "</a></p>"
+                + "<p>Ce lien expire dans 7 jours.</p>"
+        );
+    }
+
     public void sendPasswordResetEmail(User user, String resetToken) {
         String link = frontendBaseUrl + "/reset-password?token=" + resetToken;
         send(

@@ -26,6 +26,7 @@ export const ledgerApi = {
 
   members: () => apiClient.get<Member[]>('/members'),
   createMember: (input: MemberInput) => apiClient.post<Member>('/members', input),
+  createMemberAccount: (id: number) => apiClient.post<Member>(`/members/${id}/account`),
   updateMember: (id: number, input: MemberInput) => apiClient.put<Member>(`/members/${id}`, input),
 
   createTransfer: (input: TransferInput) => apiClient.post<TransferResult>('/transfers', input),

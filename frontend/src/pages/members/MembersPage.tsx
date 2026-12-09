@@ -5,7 +5,11 @@ import ledger from '../../components/ledger/ledger.module.scss'
 import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
-import { useMembersQuery, useSaveMemberMutation } from '../../features/ledger/hooks'
+import {
+  useCreateMemberAccountMutation,
+  useMembersQuery,
+  useSaveMemberMutation,
+} from '../../features/ledger/hooks'
 import type { Member, MemberInput, MemberRole, MemberStatus } from '../../features/ledger/types'
 import { ApiError } from '../../lib/apiClient'
 import { useHasPermission } from '../../store/authStore'
@@ -48,6 +52,11 @@ export function MembersPage() {
   const { data: members, isLoading, isError } = useMembersQuery()
   const saveMutation = useSaveMemberMutation()
   const canEdit = useHasPermission('MANAGE_CONTRIBUTIONS')
+  // Comptes membre (historique personnel) : réservés aux administrateurs des utilisateurs.
+  const canInvite = useHasPermission('MANAGE_USERS')
+  const accountMutation = useCreateMemberAccountMutation()
+  const [accountFor, setAccountFor] = useState<Member | null>(null)
+  const [accountNotice, setAccountNotice] = useState<{ ok: boolean; text: string } | null>(null)
   const [filter, setFilter] = useState<RoleFilter>('all')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<MemberStatus | ''>('')
@@ -114,6 +123,59 @@ export function MembersPage() {
           </button>
         )}
       </header>
+
+      {accountNotice && (
+        <div
+          className={`${ui.banner} ${accountNotice.ok ? ui.bannerGreen : ui.bannerRed}`}
+          role="status"
+          style={{ marginBottom: 'var(--space-4)' }}
+        >
+          <Icon name={accountNotice.ok ? 'check' : 'alert'} size={16} />
+          <div>{accountNotice.text}</div>
+        </div>
+      )}
+
+      {accountFor && (
+        <div className={ui.card} style={{ marginBottom: 'var(--space-5)' }}>
+          <h3 style={{ marginTop: 0 }}>{t('members.account.title', { name: accountFor.displayName })}</h3>
+          <p>{t('members.account.explain', { email: accountFor.email })}</p>
+          <div className={ui.actions}>
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnSecondary}`}
+              onClick={() => setAccountFor(null)}
+            >
+              {t('members.cancel')}
+            </button>
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnPrimary}`}
+              disabled={accountMutation.isPending}
+              onClick={() => {
+                const target = accountFor
+                accountMutation.mutate(target.id, {
+                  onSuccess: () => {
+                    setAccountFor(null)
+                    setAccountNotice({
+                      ok: true,
+                      text: t('members.account.sent', { name: target.displayName, email: target.email }),
+                    })
+                  },
+                  onError: (e) => {
+                    setAccountFor(null)
+                    setAccountNotice({
+                      ok: false,
+                      text: e instanceof ApiError ? e.message : t('members.account.error'),
+                    })
+                  },
+                })
+              }}
+            >
+              {t('members.account.confirm')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {editing && (
         <div className={ui.card} style={{ marginBottom: 'var(--space-5)' }}>
@@ -279,6 +341,37 @@ export function MembersPage() {
                     <td>{m.memberStatus ? t(`memberStatus.${m.memberStatus}`) : '–'}</td>
                     <td className={ui.cellSub}>{m.remark ?? ''}</td>
                     <td className={ledger.rowActions}>
+                      {m.accountStatus && (
+                        <span
+                          className={`${ui.pill} ${m.accountStatus === 'ACTIVE' ? ui.pillGreen : ui.pillGrey}`}
+                          title={t(`members.account.status.${m.accountStatus}`)}
+                        >
+                          {t(`members.account.statusShort.${m.accountStatus}`)}
+                        </span>
+                      )}
+                      {canInvite && m.memberRole && !m.accountStatus && (
+                        <button
+                          type="button"
+                          className={ui.iconBtn}
+                          aria-label={
+                            m.email
+                              ? t('members.account.create', { name: m.displayName })
+                              : t('members.account.needEmail', { name: m.displayName })
+                          }
+                          title={
+                            m.email
+                              ? t('members.account.create', { name: m.displayName })
+                              : t('members.account.needEmail', { name: m.displayName })
+                          }
+                          disabled={!m.email}
+                          onClick={() => {
+                            setAccountNotice(null)
+                            setAccountFor(m)
+                          }}
+                        >
+                          <Icon name="key" size={15} />
+                        </button>
+                      )}
                       {canEdit && (
                         <button
                           type="button"

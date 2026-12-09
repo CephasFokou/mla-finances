@@ -86,6 +86,19 @@ export function useSaveMemberMutation() {
   })
 }
 
+/** Crée le compte membre d'une personne (invitation envoyée à l'email de sa fiche). */
+export function useCreateMemberAccountMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => ledgerApi.createMemberAccount(id),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['members'] }),
+        queryClient.invalidateQueries({ queryKey: ['users'] }),
+      ]),
+  })
+}
+
 export function useCreateTransferMutation() {
   const invalidate = useInvalidateLedger()
   return useMutation({

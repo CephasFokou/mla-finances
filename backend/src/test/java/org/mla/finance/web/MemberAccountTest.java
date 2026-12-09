@@ -1,0 +1,149 @@
+package org.mla.finance.web;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mla.finance.domain.Contribution;
+import org.mla.finance.domain.DonationCategory;
+import org.mla.finance.domain.Donor;
+import org.mla.finance.domain.MemberRole;
+import org.mla.finance.domain.MemberStatus;
+import org.mla.finance.domain.MovementNature;
+import org.mla.finance.domain.PaymentChannel;
+import org.mla.finance.domain.User;
+import org.mla.finance.domain.UserStatus;
+import org.mla.finance.repository.ContributionRepository;
+import org.mla.finance.repository.DonationCategoryRepository;
+import org.mla.finance.repository.DonorRepository;
+import org.mla.finance.repository.PaymentChannelRepository;
+import org.mla.finance.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Comptes membre : création par un admin, accès limité à /api/v1/me/** (son historique, son relevé), et rien d'autre.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@Transactional
+class MemberAccountTest {
+
+    @Autowired MockMvc mockMvc;
+    @Autowired ObjectMapper objectMapper;
+    @Autowired DonorRepository donorRepository;
+    @Autowired UserRepository userRepository;
+    @Autowired ContributionRepository contributionRepository;
+    @Autowired DonationCategoryRepository categoryRepository;
+    @Autowired PaymentChannelRepository channelRepository;
+
+    Donor ruth;
+    Donor other;
+
+    @BeforeEach
+    void setUp() {
+        ruth = donorRepository.save(Donor.builder().displayName("Ruth compte").fullName("Ruth Compte")
+            .email("ruth.compte@example.test").memberRole(MemberRole.MEMBRE).memberStatus(MemberStatus.ACTIVE).build());
+        other = donorRepository.save(Donor.builder().displayName("Autre compte").fullName("Autre Compte")
+            .memberRole(MemberRole.MEMBRE).memberStatus(MemberStatus.ACTIVE).build());
+        DonationCategory mainFund = categoryRepository.findFirstByMainFundTrue().orElseThrow();
+        PaymentChannel cash = channelRepository.findByCode("CASH").orElseThrow();
+        int year = LocalDate.now().getYear();
+        contributionRepository.save(Contribution.builder().category(mainFund).donor(ruth).paymentChannel(cash)
+            .nature(MovementNature.MONTHLY_CONTRIBUTION).amount(new BigDecimal("2000"))
+            .periodMonth(LocalDate.of(year, 1, 1)).transactionDate(LocalDate.of(year, 1, 5)).build());
+        contributionRepository.save(Contribution.builder().category(mainFund).donor(other).paymentChannel(cash)
+            .nature(MovementNature.MONTHLY_CONTRIBUTION).amount(new BigDecimal("7000"))
+            .periodMonth(LocalDate.of(year, 1, 1)).transactionDate(LocalDate.of(year, 1, 5)).build());
+    }
+
+    private static RequestPostProcessor as(String subject, String... permissions) {
+        return jwt().jwt(b -> b.subject(subject).claim("permissions", List.of(permissions)))
+            .authorities(java.util.Arrays.stream(permissions).map(p -> (GrantedAuthority) new SimpleGrantedAuthority(p)).toList());
+    }
+
+    private User createAccountForRuth() throws Exception {
+        mockMvc.perform(post("/api/v1/members/" + ruth.getId() + "/account").with(as("999", "MANAGE_USERS")))
+            .andExpect(status().isCreated());
+        return userRepository.findByDonorId(ruth.getId()).orElseThrow();
+    }
+
+    @Test
+    void adminCreatesAMemberAccountLinkedToTheFile() throws Exception {
+        User user = createAccountForRuth();
+        assertThat(user.getEmail()).isEqualTo("ruth.compte@example.test");
+        assertThat(user.getStatus()).isEqualTo(UserStatus.PENDING_INVITATION);
+        assertThat(user.getRoles()).extracting(r -> r.getName()).containsExactly("MEMBRE");
+        // Une seule fois par fiche.
+        mockMvc.perform(post("/api/v1/members/" + ruth.getId() + "/account").with(as("999", "MANAGE_USERS")))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    void memberWithoutEmailCannotGetAnAccount() throws Exception {
+        mockMvc.perform(post("/api/v1/members/" + other.getId() + "/account").with(as("999", "MANAGE_USERS")))
+            .andExpect(status().is4xxClientError());
+        assertThat(userRepository.findByDonorId(other.getId())).isEmpty();
+    }
+
+    @Test
+    void onlyUserAdminsCreateAccounts() throws Exception {
+        mockMvc.perform(post("/api/v1/members/" + ruth.getId() + "/account").with(as("999", "MANAGE_CONTRIBUTIONS")))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void memberSeesOnlyHisOwnHistory() throws Exception {
+        User user = createAccountForRuth();
+        String json = mockMvc.perform(get("/api/v1/me/history").with(as(user.getId().toString(), "VIEW_OWN_HISTORY")))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        JsonNode body = objectMapper.readTree(json);
+        assertThat(body.get("name").asText()).isEqualTo("Ruth compte");
+        assertThat(body.get("monthlyTotal").decimalValue()).isEqualByComparingTo("2000");
+        assertThat(body.get("months").get(0).get("status").asText()).isEqualTo("PAID");
+        assertThat(body.get("entries")).hasSize(1);
+    }
+
+    @Test
+    void memberDownloadsHisStatement() throws Exception {
+        User user = createAccountForRuth();
+        mockMvc.perform(get("/api/v1/me/statement.pdf").with(as(user.getId().toString(), "VIEW_OWN_HISTORY")))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"));
+    }
+
+    @Test
+    void memberCannotReadAnythingElse() throws Exception {
+        User user = createAccountForRuth();
+        RequestPostProcessor member = as(user.getId().toString(), "VIEW_OWN_HISTORY");
+        for (String url : List.of("/api/v1/contributions", "/api/v1/members", "/api/v1/users", "/api/v1/reports/overview",
+            "/api/v1/withdrawals", "/api/v1/donors", "/api/v1/reports/audit", "/api/v1/projects")) {
+            mockMvc.perform(get(url).with(member)).andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void staffWithoutLinkedFileHasNoPersonalHistory() throws Exception {
+        mockMvc.perform(get("/api/v1/me/history").with(as("999", "MANAGE_CONTRIBUTIONS")))
+            .andExpect(status().isForbidden());
+    }
+}

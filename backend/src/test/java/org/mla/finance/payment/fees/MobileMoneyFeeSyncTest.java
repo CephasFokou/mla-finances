@@ -258,7 +258,8 @@ class MobileMoneyFeeSyncTest {
     void gapIsNotComputedWithoutACutoverDate() throws Exception {
         when(client.balance()).thenReturn(Optional.of(new MobileMoneyBalance("XAF", new BigDecimal("1000"), BigDecimal.ZERO, Instant.now())));
 
-        mockMvc.perform(get("/api/v1/withdrawals/mobile-money-balance").with(jwt()))
+        mockMvc.perform(get("/api/v1/withdrawals/mobile-money-balance").with(jwt()
+                .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("MANAGE_WITHDRAWALS"))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.available").value(1000))
             .andExpect(jsonPath("$.gap").doesNotExist());

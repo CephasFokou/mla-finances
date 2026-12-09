@@ -1,5 +1,6 @@
 package org.mla.finance.security;
 
+import org.mla.finance.domain.Permission;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -89,7 +90,10 @@ public class SecurityConfig {
                     "/error",
                     "/h2-console/**"
                 ).permitAll()
-                .anyRequest().authenticated()
+                // Compte membre : seulement ses propres données. Toute autre route exige une permission d'équipe,
+                // sinon un membre connecté lirait les dons, la liste des membres ou les rapports.
+                .requestMatchers("/api/v1/me/**").hasAuthority(Permission.VIEW_OWN_HISTORY.name())
+                .anyRequest().hasAnyAuthority(Permission.staffAuthorities())
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                 .decoder(jwtDecoder)

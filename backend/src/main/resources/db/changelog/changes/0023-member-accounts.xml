@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+
+    <!-- Comptes membre : un compte du back-office peut être lié à la fiche d'un membre (un compte par fiche au plus). -->
+    <changeSet id="0023-01-users-donor" author="mla-finance">
+        <addColumn tableName="users">
+            <column name="donor_id" type="BIGINT"/>
+        </addColumn>
+        <addUniqueConstraint tableName="users" columnNames="donor_id" constraintName="uk_users_donor"/>
+        <addForeignKeyConstraint baseTableName="users" baseColumnNames="donor_id" constraintName="fk_users_donor"
+            referencedTableName="donors" referencedColumnNames="id"/>
+    </changeSet>
+
+    <!-- Rôle MEMBRE : une seule permission, VIEW_OWN_HISTORY (son historique et son relevé, rien d'autre). -->
+    <changeSet id="0023-02-member-role" author="mla-finance">
+        <insert tableName="roles">
+            <column name="name" value="MEMBRE"/>
+            <column name="description" value="Membre : voit uniquement son historique et télécharge son relevé"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" valueComputed="(select id from roles where name = 'MEMBRE')"/>
+            <column name="permission_code" value="VIEW_OWN_HISTORY"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
