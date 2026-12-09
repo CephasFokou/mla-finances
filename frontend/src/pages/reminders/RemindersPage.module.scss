@@ -231,6 +231,16 @@
   }
 }
 
+// Réserve la hauteur de la barre de relance groupée, pour qu'elle ne cache pas les dernières lignes.
+.bulkSpacer {
+  display: none;
+
+  @include bp.tablet {
+    display: block;
+    height: 72px;
+  }
+}
+
 .bulkBar {
   display: none;
 

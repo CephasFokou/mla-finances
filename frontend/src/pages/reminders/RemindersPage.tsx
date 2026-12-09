@@ -488,6 +488,7 @@ export function RemindersPage() {
         />
       )}
       {/* Téléphone / tablette : la relance groupée apparaît en barre fixe dès qu'on coche quelqu'un. */}
+      {selectedRows.length > 0 && <div className={styles.bulkSpacer} aria-hidden="true" />}
       {selectedRows.length > 0 && (
         <div className={styles.bulkBar}>
           <span>{t('reminders.bulk.selected', { count: selectedRows.length })}</span>
