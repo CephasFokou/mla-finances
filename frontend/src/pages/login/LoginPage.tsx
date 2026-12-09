@@ -11,6 +11,7 @@ import ui from '../../components/ui/ui.module.scss'
 import { useLoginMutation } from '../../features/auth/hooks'
 import { ApiError } from '../../lib/apiClient'
 import { useAuthStore } from '../../store/authStore'
+import { LoginCodeForm } from './LoginCodeForm'
 import styles from './LoginPage.module.scss'
 
 const loginSchema = z.object({
@@ -34,6 +35,7 @@ export function LoginPage() {
   const setSession = useAuthStore((state) => state.setSession)
   const loginMutation = useLoginMutation()
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [withCode, setWithCode] = useState(false)
   const {
     register,
     handleSubmit,
@@ -72,49 +74,67 @@ export function LoginPage() {
           <p className={styles.foot}>{t('login.restricted')}</p>
         </aside>
 
-        <form className={styles.form} onSubmit={onSubmit} noValidate>
-          <div>
-            <h1>{t('login.title')}</h1>
-            <p className={styles.lead}>{t('login.lead')}</p>
-          </div>
-
-          <label className={ui.field} htmlFor="email">
-            {t('login.email')}
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={t('login.emailPlaceholder')}
-              {...register('email')}
-            />
-            {errors.email && <span className={ui.error}>{errors.email.message}</span>}
-          </label>
-
-          <label className={ui.field} htmlFor="password">
-            {t('login.password')}
-            <input id="password" type="password" autoComplete="current-password" {...register('password')} />
-            {errors.password && <span className={ui.error}>{errors.password.message}</span>}
-          </label>
-
-          {submitError && (
-            <div className={`${ui.banner} ${ui.bannerRed}`} role="alert">
-              <Icon name="alert" size={17} />
-              <div>{submitError}</div>
+        {withCode ? (
+          <LoginCodeForm onUsePassword={() => setWithCode(false)} />
+        ) : (
+          <form className={styles.form} onSubmit={onSubmit} noValidate>
+            <div>
+              <h1>{t('login.title')}</h1>
+              <p className={styles.lead}>{t('login.lead')}</p>
             </div>
-          )}
 
-          <button
-            className={`${ui.btn} ${ui.btnPrimary} ${styles.submit}`}
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {t('login.submit')}
-          </button>
-          <Link to="/forgot-password" className={styles.forgot}>
-            {t('login.forgotPassword')}
-          </Link>
-          <p className={`${ui.hint} ${styles.audit}`}>{t('login.audit')}</p>
-        </form>
+            <label className={ui.field} htmlFor="email">
+              {t('login.email')}
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder={t('login.emailPlaceholder')}
+                {...register('email')}
+              />
+              {errors.email && <span className={ui.error}>{errors.email.message}</span>}
+            </label>
+
+            <label className={ui.field} htmlFor="password">
+              {t('login.password')}
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                {...register('password')}
+              />
+              {errors.password && <span className={ui.error}>{errors.password.message}</span>}
+            </label>
+
+            {submitError && (
+              <div className={`${ui.banner} ${ui.bannerRed}`} role="alert">
+                <Icon name="alert" size={17} />
+                <div>{submitError}</div>
+              </div>
+            )}
+
+            <button
+              className={`${ui.btn} ${ui.btnPrimary} ${styles.submit}`}
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {t('login.submit')}
+            </button>
+            <Link to="/forgot-password" className={styles.forgot}>
+              {t('login.forgotPassword')}
+            </Link>
+            <p className={styles.or}>{t('login.or')}</p>
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnSecondary} ${styles.submit}`}
+              onClick={() => setWithCode(true)}
+            >
+              <Icon name="mail" size={16} />
+              {t('login.useCode')}
+            </button>
+            <p className={`${ui.hint} ${styles.audit}`}>{t('login.audit')}</p>
+          </form>
+        )}
       </div>
     </main>
   )

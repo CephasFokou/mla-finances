@@ -26,3 +26,8 @@ export interface ResetPasswordInput {
   token: string
   password: string
 }
+
+export interface LoginCodeVerifyInput {
+  email: string
+  code: string
+}

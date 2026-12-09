@@ -78,6 +78,19 @@ public class EmailService {
         );
     }
 
+    public void sendLoginCodeEmail(User user, String code, long validityMinutes) {
+        String name = org.springframework.web.util.HtmlUtils.htmlEscape(user.getFullName());
+        send(
+            user.getEmail(),
+            "Votre code de connexion : " + code + " — MLA Finance",
+            "<p>Bonjour " + name + ",</p>"
+                + "<p>Voici votre code pour vous connecter à MLA Finance :</p>"
+                + "<p style=\"font-size:28px;font-weight:700;letter-spacing:6px\">" + code + "</p>"
+                + "<p>Il est valable " + validityMinutes + " minutes et ne sert qu'une fois. "
+                + "Si vous n'avez rien demandé, ignorez cet email : personne ne peut se connecter sans ce code.</p>"
+        );
+    }
+
     public void sendPasswordResetEmail(User user, String resetToken) {
         String link = frontendBaseUrl + "/reset-password?token=" + resetToken;
         send(

@@ -39,10 +39,25 @@
     "submit": "Se connecter",
     "quote": "« Chacun donnera comme il l'aura résolu dans son cœur, sans tristesse ni contrainte. »",
     "quoteRef": "2 Corinthiens 9.7",
-    "restricted": "Accès réservé à l'équipe d'administration financière.",
+    "restricted": "Accès réservé à l'équipe et aux membres du MLA.",
     "audit": "Accès protégé — toute tentative est journalisée.",
     "forgotPassword": "Mot de passe oublié ?",
-    "genericError": "Connexion impossible. Réessayez."
+    "genericError": "Connexion impossible. Réessayez.",
+    "useCode": "Recevoir un code par email",
+    "usePassword": "Se connecter avec le mot de passe",
+    "code": {
+      "lead": "Recevez un code à 6 chiffres par email : pas besoin de mot de passe.",
+      "send": "Recevoir mon code",
+      "sentTo": "Si un compte existe pour {{email}}, un code vient d'y être envoyé. Il est valable 10 minutes.",
+      "label": "Code reçu par email",
+      "submit": "Me connecter",
+      "resend": "Renvoyer un code",
+      "resendIn": "Renvoyer un code dans {{seconds}} s",
+      "otherEmail": "Changer d'adresse email",
+      "spam": "Rien reçu ? Regardez dans les courriers indésirables.",
+      "invalid": "Code incorrect ou expiré. Demandez un nouveau code."
+    },
+    "or": "ou"
   },
   "dashboard": {
     "title": "Accueil {{year}}",

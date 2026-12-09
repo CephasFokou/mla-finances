@@ -7,6 +7,8 @@ import org.mla.finance.web.dto.ActivateAccountRequest;
 import org.mla.finance.web.dto.AuthResponse;
 import org.mla.finance.web.dto.CurrentUserResponse;
 import org.mla.finance.web.dto.ForgotPasswordRequest;
+import org.mla.finance.web.dto.LoginCodeRequest;
+import org.mla.finance.web.dto.LoginCodeVerifyRequest;
 import org.mla.finance.web.dto.LoginRequest;
 import org.mla.finance.web.dto.ResetPasswordRequest;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +45,18 @@ public class AuthController {
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         authService.forgotPassword(request);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Toujours 204, que l'email corresponde à un compte ou non (pas d'énumération des comptes). */
+    @PostMapping("/login-code")
+    public ResponseEntity<Void> requestLoginCode(@Valid @RequestBody LoginCodeRequest request) {
+        authService.requestLoginCode(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/login-code/verify")
+    public AuthResponse verifyLoginCode(@Valid @RequestBody LoginCodeVerifyRequest request) {
+        return authService.verifyLoginCode(request);
     }
 
     @PostMapping("/reset-password")

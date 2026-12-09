@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+
+    <!-- Connexion par code à 6 chiffres reçu par email : le code n'est jamais stocké en clair (empreinte BCrypt). -->
+    <changeSet id="0024-01-users-login-code" author="mla-finance">
+        <addColumn tableName="users">
+            <column name="login_code_hash" type="VARCHAR(100)"/>
+            <column name="login_code_expires_at" type="TIMESTAMP"/>
+            <column name="login_code_sent_at" type="TIMESTAMP"/>
+            <column name="login_code_attempts" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
