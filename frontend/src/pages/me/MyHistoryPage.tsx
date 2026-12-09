@@ -9,6 +9,7 @@ import { useMyHistoryQuery } from '../../features/me/hooks'
 import { downloadBlob } from '../../lib/download'
 import { formatDate, formatFcfa, formatMonthKey, formatMonthKeyWithYear } from '../../lib/format'
 import styles from './MyHistoryPage.module.scss'
+import { MyShortcuts } from './MyShortcuts'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const amount = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
@@ -85,6 +86,7 @@ export function MyHistoryPage() {
           <div>{t('me.error')}</div>
         </div>
       )}
+      <MyShortcuts />
       {isLoading && <div className={ui.skel} style={{ height: 240 }} />}
 
       {data && (

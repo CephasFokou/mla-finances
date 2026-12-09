@@ -108,7 +108,9 @@
       border-top: 1px solid var(--color-border-soft);
     }
 
-    > strong {
+    > strong,
+    > a {
+      flex: none;
       margin-left: auto;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -136,4 +138,117 @@
 
 .negative {
   color: var(--color-red);
+}
+
+// Raccourcis vers le site de don : 3 cartes en ligne sur ordinateur, empilées sur téléphone.
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  // Téléphone / tablette : « Payer ma cotisation » sur toute la largeur, les deux autres côte à côte, sans détail.
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+
+    .shortcutPrimary {
+      grid-column: 1 / -1;
+    }
+
+    .shortcut:not(.shortcutPrimary) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-3);
+
+      .shortcutText span,
+      .shortcutGo {
+        display: none;
+      }
+
+      .shortcutText strong {
+        font-size: 0.85rem;
+        line-height: 1.25;
+      }
+    }
+  }
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--color-brand);
+  }
+}
+
+.shortcutPrimary {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+
+  .shortcutIcon {
+    background: rgb(255 255 255 / 18%);
+    color: #fff;
+  }
+
+  .shortcutText span {
+    color: rgb(255 255 255 / 85%);
+  }
+
+  .shortcutText .shortcutWarn {
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.shortcutIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-brand-tint, rgb(58 6 91 / 8%));
+  color: var(--color-brand);
+}
+
+.shortcutText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    font-size: 0.95rem;
+  }
+
+  span {
+    color: var(--color-ink-soft);
+    font-size: 0.8rem;
+  }
+}
+
+.shortcutWarn {
+  color: var(--color-red);
+  font-weight: 600;
+}
+
+// Flèche « ouvrir ailleurs » (nouvel onglet).
+.shortcutGo {
+  flex: none;
+  margin-left: auto;
+  opacity: 0.7;
+  transform: rotate(45deg);
 }

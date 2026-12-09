@@ -1363,6 +1363,23 @@
     "unpaid": "Non versé",
     "suggested": "Montant habituel : {{amount}} par mois.",
     "entriesTitle": "Détail de mes versements",
-    "empty": "Aucun versement enregistré pour {{year}}."
+    "empty": "Aucun versement enregistré pour {{year}}.",
+    "shortcuts": {
+      "title": "Contribuer",
+      "payMine": "Payer ma cotisation",
+      "payMineLate_one": "{{count}} mois en retard ({{months}})",
+      "payMineLate_other": "{{count}} mois en retard ({{months}})",
+      "payMineAhead": "Vous êtes à jour : payer {{months}} d'avance",
+      "payMineAmount": "{{amount}} par mois",
+      "payOther": "Cotiser pour un autre membre",
+      "payOtherHint": "Pour un frère ou une sœur : choisissez son nom",
+      "site": "Voir le site des dons",
+      "siteHint": "Collectes, montants récoltés, ce que vos dons ont permis",
+      "collectionsTitle": "Collectes en cours",
+      "collectionsEmpty": "Aucune collecte en cours pour le moment.",
+      "collected": "{{amount}} récoltés · {{count}} participations",
+      "give": "Participer",
+      "newTab": "S'ouvre dans un nouvel onglet"
+    }
   }
 }

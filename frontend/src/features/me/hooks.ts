@@ -9,3 +9,7 @@ export function useMyHistoryQuery(year: number) {
     placeholderData: (previous) => previous,
   })
 }
+
+export function useMyShortcutsQuery() {
+  return useQuery({ queryKey: ['me', 'shortcuts'], queryFn: meApi.shortcuts })
+}

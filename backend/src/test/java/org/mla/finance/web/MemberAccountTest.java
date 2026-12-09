@@ -163,4 +163,27 @@ class MemberAccountTest {
         verify(emailService, times(2)).sendMemberInvitationEmail(any(), anyString());
         verify(emailService, never()).sendInvitationEmail(any(), anyString());
     }
+
+    @Test
+    void memberGetsLinksToTheDonationSite() throws Exception {
+        User user = createAccountForRuth();
+        String json = mockMvc.perform(get("/api/v1/me/shortcuts").with(as(user.getId().toString(), "VIEW_OWN_HISTORY")))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        JsonNode body = objectMapper.readTree(json);
+        assertThat(body.get("siteUrl").asText()).endsWith("/");
+        // Janvier est payé : il n'est jamais proposé dans « Payer ma cotisation ».
+        String january = LocalDate.now().getYear() + "-01";
+        body.get("payMineMonths").forEach(m -> assertThat(m.asText()).isNotEqualTo(january));
+        if (!body.get("payMineUrl").isNull()) {
+            assertThat(body.get("payMineUrl").asText()).contains("?cotiser=" + ruth.getId());
+        }
+        body.get("openCollections").forEach(c ->
+            assertThat(c.get("contributeUrl").asText()).contains("?collecte=" + c.get("id").asLong()));
+    }
+
+    @Test
+    void staffCannotOpenMemberShortcuts() throws Exception {
+        mockMvc.perform(get("/api/v1/me/shortcuts").with(as("999", "MANAGE_CONTRIBUTIONS")))
+            .andExpect(status().isForbidden());
+    }
 }

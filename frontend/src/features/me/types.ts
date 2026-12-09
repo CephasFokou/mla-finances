@@ -22,3 +22,21 @@ export interface MyHistory {
   otherTotal: number
   total: number
 }
+
+/** Liens vers le site de don, préparés par le serveur (GET /me/shortcuts). */
+export interface MyShortcuts {
+  siteUrl: string
+  /** null : contribution mensuelle en ligne désactivée, ou membre absent de la liste publique. */
+  payMineUrl: string | null
+  payMineMonths: string[]
+  overdueCount: number
+  suggestedMonthly: number | null
+  payForOtherUrl: string | null
+  openCollections: {
+    id: number
+    name: string
+    collected: number
+    contributionsCount: number
+    contributeUrl: string
+  }[]
+}
