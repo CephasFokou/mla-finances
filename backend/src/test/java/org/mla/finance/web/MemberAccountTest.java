@@ -18,9 +18,11 @@ import org.mla.finance.repository.DonationCategoryRepository;
 import org.mla.finance.repository.DonorRepository;
 import org.mla.finance.repository.PaymentChannelRepository;
 import org.mla.finance.repository.UserRepository;
+import org.mla.finance.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -33,6 +35,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,6 +62,7 @@ class MemberAccountTest {
     @Autowired ContributionRepository contributionRepository;
     @Autowired DonationCategoryRepository categoryRepository;
     @Autowired PaymentChannelRepository channelRepository;
+    @MockBean EmailService emailService;
 
     Donor ruth;
     Donor other;
@@ -145,5 +153,14 @@ class MemberAccountTest {
     void staffWithoutLinkedFileHasNoPersonalHistory() throws Exception {
         mockMvc.perform(get("/api/v1/me/history").with(as("999", "MANAGE_CONTRIBUTIONS")))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void resendingAMemberInvitationKeepsTheMemberWording() throws Exception {
+        User user = createAccountForRuth();
+        mockMvc.perform(post("/api/v1/users/" + user.getId() + "/resend-invitation").with(as("999", "MANAGE_USERS")))
+            .andExpect(status().isOk());
+        verify(emailService, times(2)).sendMemberInvitationEmail(any(), anyString());
+        verify(emailService, never()).sendInvitationEmail(any(), anyString());
     }
 }
