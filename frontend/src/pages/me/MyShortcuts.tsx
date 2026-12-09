@@ -14,7 +14,7 @@ function monthList(months: string[]) {
 
 /**
  * Espace membre : raccourcis vers le site public de don (nouvel onglet). Les liens sont préparés par le serveur :
- * « Ma contribution mensuelle libre » ouvre la contribution mensuelle au nom du membre, mois en retard déjà cochés.
+ * « Contribuer maintenant » ouvre la contribution mensuelle au nom du membre, mois en retard déjà cochés.
  */
 export function MyShortcuts() {
   const { t } = useTranslation()

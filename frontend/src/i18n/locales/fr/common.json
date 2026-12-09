@@ -1366,7 +1366,7 @@
     "empty": "Aucun versement enregistré pour {{year}}.",
     "shortcuts": {
       "title": "Contribuer",
-      "payMine": "Ma contribution mensuelle libre",
+      "payMine": "Contribuer maintenant",
       "payMineLate_one": "{{count}} mois en retard ({{months}})",
       "payMineLate_other": "{{count}} mois en retard ({{months}})",
       "payMineAhead": "Vous êtes à jour : payer {{months}} d'avance",
