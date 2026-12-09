@@ -30,8 +30,8 @@ function contributionTokenFromPath(): string | null {
 }
 
 /**
- * Raccourcis de l'espace membre du back-office : ?cotiser (contribution mensuelle, sans membre choisi),
- * ?cotiser={id}&mois=2026-11,2026-12 (au nom du membre, mois cochés) ou ?collecte={id} (don à une collecte).
+ * Raccourcis de l'espace membre du back-office : ?contribuer (contribution mensuelle, sans membre choisi),
+ * ?contribuer={id}&mois=2026-11,2026-12 (au nom du membre, mois cochés) ou ?collecte={id} (don à une collecte).
  * Aucun secret : les identifiants des membres et des collectes sont déjà publics sur cette page.
  */
 type QueryEntry =
@@ -42,8 +42,8 @@ function entryFromQuery(): QueryEntry | null {
   const params = new URLSearchParams(window.location.search)
   const collecte = params.get('collecte')
   if (collecte && /^\d{1,12}$/.test(collecte)) return { kind: 'collection', collectionId: Number(collecte) }
-  if (!params.has('cotiser')) return null
-  const id = params.get('cotiser') ?? ''
+  if (!params.has('contribuer')) return null
+  const id = params.get('contribuer') ?? ''
   const months = (params.get('mois') ?? '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m))
   return { kind: 'monthly', memberId: /^\d{1,12}$/.test(id) ? Number(id) : null, months }
 }

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Espace membre : raccourcis vers le site public de don (payer sa cotisation, cotiser pour un autre membre,
+ * Espace membre : raccourcis vers le site public de don (sa contribution mensuelle libre, contribuer pour un autre membre,
  * participer à une collecte en cours). Les liens ne portent que l'identifiant public du membre et des mois : le site
  * public affiche déjà la liste des membres, rien de plus n'est révélé.
  */
@@ -60,7 +60,7 @@ public class MyShortcutsService {
         boolean listed = monthlyOpen && MonthlyContributionService.isPayingMember(donor);
         String payMine = null;
         if (listed) {
-            payMine = site + "/?cotiser=" + donor.getId()
+            payMine = site + "/?contribuer=" + donor.getId()
                 + (toPay.isEmpty() ? "" : "&mois=" + String.join(",", toPay.stream().map(YearMonth::toString).toList()));
         }
 
@@ -78,7 +78,7 @@ public class MyShortcutsService {
             listed ? toPay.stream().map(YearMonth::toString).toList() : List.of(),
             overdue.size(),
             donor.getMemberRole() != null ? settings.suggestedAmount(donor.getMemberRole()) : null,
-            monthlyOpen ? site + "/?cotiser" : null,
+            monthlyOpen ? site + "/?contribuer" : null,
             collections);
     }
 }

@@ -31,7 +31,7 @@ public class MeController {
         return historyService.history(year);
     }
 
-    /** Liens vers le site de don : payer sa cotisation, cotiser pour un autre membre, collectes en cours. */
+    /** Liens vers le site de don : sa contribution mensuelle libre, contribuer pour un autre membre, collectes en cours. */
     @GetMapping("/shortcuts")
     public MyShortcutsResponse shortcuts() {
         return shortcutsService.shortcuts();

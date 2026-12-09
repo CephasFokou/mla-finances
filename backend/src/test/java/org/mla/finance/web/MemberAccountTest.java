@@ -171,11 +171,11 @@ class MemberAccountTest {
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         JsonNode body = objectMapper.readTree(json);
         assertThat(body.get("siteUrl").asText()).endsWith("/");
-        // Janvier est payé : il n'est jamais proposé dans « Payer ma cotisation ».
+        // Janvier est payé : il n'est jamais proposé dans « Ma contribution mensuelle libre ».
         String january = LocalDate.now().getYear() + "-01";
         body.get("payMineMonths").forEach(m -> assertThat(m.asText()).isNotEqualTo(january));
         if (!body.get("payMineUrl").isNull()) {
-            assertThat(body.get("payMineUrl").asText()).contains("?cotiser=" + ruth.getId());
+            assertThat(body.get("payMineUrl").asText()).contains("?contribuer=" + ruth.getId());
         }
         body.get("openCollections").forEach(c ->
             assertThat(c.get("contributeUrl").asText()).contains("?collecte=" + c.get("id").asLong()));
