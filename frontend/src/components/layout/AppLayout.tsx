@@ -91,7 +91,7 @@ export function AppLayout() {
 
   return (
     <div
-      className={`${styles.shell} ${isForm ? styles.formMode : ''} ${isDeep ? '' : styles.topLevel}`}
+      className={`${styles.shell} ${isForm ? styles.formMode : ''} ${isDeep ? '' : styles.topLevel} ${fab || showActions ? styles.withFab : ''}`}
       onFocus={keepFieldVisible}
     >
       <LoadingBar />
