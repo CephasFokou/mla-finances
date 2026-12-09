@@ -8,11 +8,12 @@ export function useReminderReasonsQuery() {
   return useQuery({ queryKey: ['reminders', 'reasons'], queryFn: remindersApi.reasons, staleTime: 60_000 })
 }
 
-export function useReminderOverviewQuery(month: string) {
+export function useReminderOverviewQuery(month: string, enabled = true) {
   return useQuery({
     queryKey: ['reminders', month],
     queryFn: () => remindersApi.overview(month),
     placeholderData: (previous) => previous,
+    enabled,
   })
 }
 
