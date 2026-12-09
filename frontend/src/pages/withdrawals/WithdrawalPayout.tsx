@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/ui/Icon'
+import { Stat, StatGrid } from '../../components/ui/Stat'
 import ui from '../../components/ui/ui.module.scss'
 import type {
   MobileMoneyBalance,
@@ -290,16 +291,19 @@ export function MobileMoneyBalanceCard({ balance }: { balance: MobileMoneyBalanc
         </div>
         {balance.reachable && balance.available !== null ? (
           <>
-            <div className={styles.mmBalance}>
-              <div>
-                <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.available')}</div>
-                <div className={ui.kpiValue}>{formatFcfa(balance.available)}</div>
-              </div>
-              <div>
-                <div className={ui.kpiLabel}>{t('withdrawals.payout.balance.reserved')}</div>
-                <div className={ui.kpiValue}>{formatFcfa(balance.reserved ?? 0)}</div>
-              </div>
-            </div>
+            <StatGrid>
+              <Stat
+                label={t('withdrawals.payout.balance.available')}
+                value={balance.available}
+                unit="FCFA"
+                tone="brand"
+              />
+              <Stat
+                label={t('withdrawals.payout.balance.reserved')}
+                value={balance.reserved ?? 0}
+                unit="FCFA"
+              />
+            </StatGrid>
             <p className={ui.sub}>{t('withdrawals.payout.balance.hint')}</p>
             <MobileMoneyGap balance={balance} />
           </>

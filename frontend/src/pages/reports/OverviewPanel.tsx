@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/ui/Icon'
+import { Stat, StatGrid } from '../../components/ui/Stat'
 import ui from '../../components/ui/ui.module.scss'
 import { useReportsOverviewQuery } from '../../features/reports/hooks'
-import { formatDateTime, formatFcfa } from '../../lib/format'
+import { formatDateTime } from '../../lib/format'
 import styles from './ReportsPage.module.scss'
 
 const KPI_KEYS = [
@@ -43,18 +44,17 @@ export function OverviewPanel() {
       <p className={styles.generatedAt}>
         {t('reports.overview.generatedAt', { date: formatDateTime(data.generatedAt) })}
       </p>
-      <div className={ui.kpiRow}>
+      <StatGrid lead>
         {KPI_KEYS.map((key) => (
-          <div key={key} className={ui.card}>
-            <div className={ui.kpiLabel}>
-              <span>{t(`reports.overview.kpi.${key}`)}</span>
-            </div>
-            <div className={ui.kpiValue}>
-              {key === 'pendingWithdrawalsCount' ? data[key] : formatFcfa(data[key])}
-            </div>
-          </div>
+          <Stat
+            key={key}
+            label={t(`reports.overview.kpi.${key}`)}
+            value={data[key]}
+            unit={key === 'pendingWithdrawalsCount' ? undefined : 'FCFA'}
+            tone={key === 'globalBalance' ? 'brand' : undefined}
+          />
         ))}
-      </div>
+      </StatGrid>
     </div>
   )
 }
