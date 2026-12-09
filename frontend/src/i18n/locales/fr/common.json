@@ -1176,7 +1176,7 @@
       "SANS_SUITE": "Sans suite"
     },
     "channel": {
-      "EMAIL": "Email",
+      "EMAIL": "E-mail",
       "WHATSAPP": "WhatsApp"
     },
     "delivery": {
@@ -1211,7 +1211,11 @@
       "whatsapp": "WhatsApp",
       "forceHint": "Relance normalement bloquée : {{reason}} Vous pouvez relancer quand même ; ce sera noté dans l'historique.",
       "sendForced": "Relancer quand même",
-      "schedule": "Programmer la relance"
+      "schedule": "Programmer la relance",
+      "toOne": "Envoyé à : {{recipient}}",
+      "notSentOn": "Pas de contact {{channel}} pour ce membre : ce message ne lui sera pas envoyé.",
+      "waTime": "Aperçu",
+      "waNote": "Aperçu mis en forme comme dans WhatsApp. Le message envoyé est le modèle WhatsApp approuvé, préparé par le serveur ; cet affichage ne le modifie pas."
     },
     "bulk": {
       "button_one": "Relancer la sélection ({{count}})",
