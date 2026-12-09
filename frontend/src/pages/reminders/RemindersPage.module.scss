@@ -312,6 +312,30 @@
         color: var(--color-ink-faint);
         text-align: left;
       }
+
+      // Contenu en petit, comme les autres lignes de la carte (la date ne doit pas dominer).
+      > div {
+        min-width: 0;
+        font-size: 0.82rem;
+      }
+
+      [class*='_cellMain_'] {
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      // Date puis, sur la ligne suivante, le détail (n° de relance, canaux).
+      flex-wrap: wrap;
+
+      > [class*='_cellMain_'] {
+        margin-left: auto;
+      }
+
+      > [class*='_cellMain_'] + [class*='_cellSub_'] {
+        flex-basis: 100%;
+        margin-top: -6px;
+      }
     }
   }
 }
@@ -379,4 +403,15 @@
 
 .previewTo {
   font-size: 0.85rem;
+}
+
+// Bandeau « mois précédent encore à relancer » : texte puis bouton, qui passe dessous sur téléphone.
+.prevBanner {
+  flex-wrap: wrap;
+  align-items: center;
+
+  > div {
+    flex: 1;
+    min-width: 200px;
+  }
 }

@@ -1281,6 +1281,11 @@
       "min": "min",
       "at": "Départ prévu le {{date}}.",
       "night": "Il fait nuit au Cameroun (entre 21 h et 7 h) : pensez à programmer l'envoi."
+    },
+    "previousMonth": {
+      "text_one": "Les relances de {{month}} ouvrent le {{date}}. En attendant, {{count}} personne peut encore être relancée pour {{previous}}.",
+      "text_other": "Les relances de {{month}} ouvrent le {{date}}. En attendant, {{count}} personnes peuvent encore être relancées pour {{previous}}.",
+      "go": "Voir {{previous}}"
     }
   },
   "reminderSettings": {

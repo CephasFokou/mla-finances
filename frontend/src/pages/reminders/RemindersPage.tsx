@@ -60,6 +60,13 @@ function currentDoualaMonth(): string {
     .slice(0, 7)
 }
 
+/** « 2026-12 » → « 2026-11 » (janvier → décembre de l'année précédente). */
+function previousMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  if (!y || !m) return month
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
+}
+
 // Écran « Relances » : un motif (contribution mensuelle d'un mois, ou collecte relançable — lot 2 bis), ses membres
 // concernés, relance individuelle (avec aperçu exact) ou groupée. Le serveur décide seul de l'éligibilité (délais,
 // maximum, plage horaire, échéance, ciblage) : un bouton grisé affiche son motif au survol.
@@ -82,6 +89,13 @@ export function RemindersPage() {
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
 
   const { data, isLoading, isError } = useReminderOverviewQuery(month)
+  // Début de mois : les relances du mois en cours ne sont pas encore ouvertes. On regarde alors le
+  // mois précédent, souvent encore à relancer, et on propose d'y aller en un geste.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Douala' }).format(new Date())
+  const notOpenYet = !isProject && month === currentDoualaMonth() && !!data?.openFrom && today < data.openFrom
+  const prevMonth = previousMonth(month)
+  const previous = useReminderOverviewQuery(prevMonth, notOpenYet)
+  const prevRemindable = notOpenYet ? (previous.data?.summary.remindable ?? 0) : 0
 
   const rows = useMemo(() => {
     const all = data?.rows ?? []
@@ -185,6 +199,30 @@ export function RemindersPage() {
         >
           <Icon name="clock" size={16} />
           <div>{t(data.reason === 'PROJECT' ? 'reminders.readOnlyProject' : 'reminders.readOnlyMonth')}</div>
+        </div>
+      )}
+      {prevRemindable > 0 && previous.data && data && (
+        <div
+          className={`${ui.banner} ${ui.bannerAmber} ${styles.prevBanner}`}
+          role="status"
+          style={{ marginBottom: 'var(--space-4)' }}
+        >
+          <Icon name="clock" size={16} />
+          <div>
+            {t('reminders.previousMonth.text', {
+              month: data.monthLabel,
+              date: formatDate(data.openFrom),
+              count: prevRemindable,
+              previous: previous.data.monthLabel,
+            })}
+          </div>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnPrimary} ${ui.btnSm}`}
+            onClick={() => changeMonth(prevMonth)}
+          >
+            {t('reminders.previousMonth.go', { previous: previous.data.monthLabel })}
+          </button>
         </div>
       )}
       {notice && (
