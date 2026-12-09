@@ -89,7 +89,12 @@ export function DashboardPage() {
       label: t('dashboard.tiles.cash'),
       value: tileAmount(cash.data?.totalBalance),
       unit: 'FCFA',
-      hint: t('dashboard.tiles.cashHint'),
+      hint: cash.data
+        ? t('dashboard.tiles.cashSplit', {
+            online: tileAmount(cash.data.totalOnline),
+            direct: tileAmount(cash.data.totalManual),
+          })
+        : undefined,
       loading: cash.isLoading,
     },
     {

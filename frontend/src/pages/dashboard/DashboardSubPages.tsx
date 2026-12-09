@@ -13,7 +13,7 @@ export function CashPage() {
     <section className={styles.page}>
       <header className={ui.pageHead}>
         <div>
-          <h1>{t('dashboard.cash.title')}</h1>
+          <h1>{t('dashboard.tiles.cash')}</h1>
         </div>
       </header>
       <CashPositionPanel />

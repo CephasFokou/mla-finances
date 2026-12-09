@@ -127,7 +127,6 @@
       "asOf": "Au {{date}}",
       "error": "Impossible d'afficher les montants pour le moment.",
       "total": "Total, toutes caisses",
-      "tapHint": "Touchez une caisse pour voir d'où vient l'argent et la liste de ses dons.",
       "online": "dont arrivé en ligne (site)",
       "manual": "dont arrivé en direct (espèces, dépôts)",
       "pending": "Sorties validées, pas encore payées",
@@ -138,7 +137,11 @@
         "COMPLETED": "clôturée",
         "ARCHIVED": "archivée",
         "DRAFT": "brouillon"
-      }
+      },
+      "onlineShort": "En ligne (site)",
+      "manualShort": "En direct (espèces, dépôts)",
+      "pendingShort": "Sorties validées à payer",
+      "freeShort": "Reste libre"
     },
     "outs": {
       "title": "Dernières sorties d'argent",
@@ -167,7 +170,6 @@
     },
     "tiles": {
       "cash": "Argent disponible",
-      "cashHint": "Toutes caisses : voir le détail",
       "monthly": "Cotisations {{year}}",
       "share": "{{share}} par les responsables",
       "collections": "Collectes en cours",
@@ -182,7 +184,8 @@
       "reminders": "Relances",
       "remindersHint": "Réponses à lire",
       "reports": "Rapports",
-      "reportsHint": "Calendrier, collectes, journal"
+      "reportsHint": "Calendrier, collectes, journal",
+      "cashSplit": "En ligne {{online}} · direct {{direct}}"
     }
   },
   "contributions": {
