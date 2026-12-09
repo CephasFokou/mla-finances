@@ -19,6 +19,7 @@ import {
   useSendReminderMutation,
 } from '../../features/reminders/hooks'
 import type {
+  ReminderChannel,
   ReminderBulkResult,
   ReminderCaseStatus,
   ReminderMonthStatus,
@@ -28,6 +29,7 @@ import type {
 import { ApiError } from '../../lib/apiClient'
 import { formatDate, formatDateTime, formatFcfa } from '../../lib/format'
 import styles from './RemindersPage.module.scss'
+import { WhatsAppPreview } from './WhatsAppPreview'
 
 type Filter = 'all' | 'unpaid' | 'remindable' | 'reminded' | 'toRead' | 'notFound'
 /** Vues principales (toujours visibles) ; les autres sont dans le panneau « Filtres ». */
@@ -580,6 +582,12 @@ function PreviewDialog({
   const [error, setError] = useState<string | null>(null)
   const [timing, setTiming] = useState<SendTiming>(NOW)
   const force = !!data && !data.canRemind && data.canForce
+  // Deux onglets : l'aperçu WhatsApp (s'il existe) et l'email. WhatsApp d'abord : c'est le canal
+  // que les membres lisent le plus.
+  const tabs: ReminderChannel[] = data?.whatsappText ? ['WHATSAPP', 'EMAIL'] : ['EMAIL']
+  const [chosenTab, setTab] = useState<ReminderChannel | null>(null)
+  const tab = chosenTab && tabs.includes(chosenTab) ? chosenTab : (tabs[0] ?? 'EMAIL')
+  const recipient = data?.channels.find((c) => c.channel === tab)
 
   const send = async () => {
     setError(null)
@@ -599,7 +607,7 @@ function PreviewDialog({
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div
-        className={`${styles.modal} ${styles.modalWide}`}
+        className={`${styles.modal} ${styles.modalWide} ${styles.previewDialog}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="reminder-preview-title"
@@ -611,33 +619,47 @@ function PreviewDialog({
           </span>
           <h3 id="reminder-preview-title">{t('reminders.preview.title', { name: row.label })}</h3>
         </div>
+        {data && tabs.length > 1 && (
+          <div className={styles.previewTabs} role="tablist">
+            {tabs.map((channel) => (
+              <button
+                key={channel}
+                type="button"
+                role="tab"
+                aria-selected={tab === channel}
+                className={tab === channel ? styles.previewTabOn : undefined}
+                onClick={() => setTab(channel)}
+              >
+                <Icon name={channel === 'WHATSAPP' ? 'send' : 'mail'} size={16} />
+                {t(`reminders.channel.${channel}`)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.modalBody}>
           {isLoading && <div className={ui.skel} style={{ height: 240 }} />}
           {isError && <span className={ui.error}>{t('reminders.preview.error')}</span>}
+          {data && data.channels.length === 0 && <p>{t('reminders.preview.noChannel')}</p>}
           {data && (
             <>
-              <p>
-                {data.channels.length > 0
-                  ? t('reminders.preview.to', {
-                      recipients: data.channels
-                        .map((c) => `${t(`reminders.channel.${c.channel}`)} ${c.recipient}`)
-                        .join(', '),
-                    })
-                  : t('reminders.preview.noChannel')}
+              <p className={styles.previewTo}>
+                {recipient
+                  ? t('reminders.preview.toOne', { recipient: recipient.recipient })
+                  : t('reminders.preview.notSentOn', { channel: t(`reminders.channel.${tab}`) })}
               </p>
-              {data.whatsappText && (
+              {tab === 'WHATSAPP' && data.whatsappText ? (
+                <WhatsAppPreview text={data.whatsappText} />
+              ) : (
                 <>
-                  <p className={ui.cellMain}>{t('reminders.preview.whatsapp')}</p>
-                  <pre className={styles.whatsappPreview}>{data.whatsappText}</pre>
+                  <p className={ui.cellMain}>{data.subject}</p>
+                  <iframe
+                    title={t('reminders.preview.frameTitle')}
+                    className={styles.previewFrame}
+                    sandbox=""
+                    srcDoc={data.html}
+                  />
                 </>
               )}
-              <p className={ui.cellMain}>{data.subject}</p>
-              <iframe
-                title={t('reminders.preview.frameTitle')}
-                className={styles.previewFrame}
-                sandbox=""
-                srcDoc={data.html}
-              />
               {force && data.blockedReason && (
                 <div className={`${ui.banner} ${ui.bannerAmber}`} role="status">
                   <Icon name="alert" size={16} />

@@ -421,9 +421,11 @@
   }
 }
 
-// Arrivée d'une page : fondu et léger glissement vers le haut.
+// Arrivée d'une page : fondu et léger glissement vers le haut. « backwards » et non « both » : une
+// fois l'animation finie, la page ne garde aucun « transform », sinon les fenêtres et barres en
+// position fixe de la page se caleraient sur elle au lieu de l'écran.
 .page {
-  animation: pageIn 0.28s ease-out both;
+  animation: pageIn 0.28s ease-out backwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

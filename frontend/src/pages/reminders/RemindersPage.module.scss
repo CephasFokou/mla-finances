@@ -321,3 +321,62 @@
   font-size: 0.8rem;
   color: var(--color-amber);
 }
+// Aperçu d'une relance : fenêtre fixe (en-tête, onglets et boutons restent en place), seul le
+// contenu de l'onglet défile. Téléphone : presque tout l'écran.
+.previewDialog {
+  @include bp.phone {
+    height: 92dvh;
+    max-height: 92dvh !important;
+    overflow: hidden !important;
+
+    .modalHead {
+      padding: 14px 16px;
+    }
+
+    .modalBody {
+      flex: 1;
+      padding: 14px 16px;
+    }
+
+    .modalFoot {
+      padding: 12px 16px 0;
+    }
+
+    .previewFrame {
+      height: 60dvh;
+    }
+  }
+}
+
+.previewTabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 8px 16px 0;
+  border-bottom: 1px solid var(--color-border);
+
+  button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--color-ink-soft);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.previewTabOn {
+  border-bottom-color: var(--color-brand) !important;
+  color: var(--color-brand) !important;
+}
+
+.previewTo {
+  font-size: 0.85rem;
+}
