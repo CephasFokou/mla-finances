@@ -63,6 +63,7 @@
 }
 
 .balanceTile {
+  container-type: inline-size;
   background: var(--color-green-tint);
   border-radius: 12px;
   padding: 16px 18px;
@@ -78,10 +79,11 @@
 
 .balanceValue {
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: clamp(18px, 9cqi, 1.7rem);
   font-weight: 600;
   margin: 6px 0 2px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .occurrenceList {

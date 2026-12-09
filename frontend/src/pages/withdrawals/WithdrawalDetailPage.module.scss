@@ -223,17 +223,6 @@
   color: var(--color-ink);
 }
 
-.mmBalance {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-2);
-
-  @include bp.phone {
-    grid-template-columns: 1fr;
-  }
-}
-
 // Contrôle d'écart sous l'encart « Solde Mobile Money du MLA ».
 .gapLine {
   margin-top: var(--space-3);

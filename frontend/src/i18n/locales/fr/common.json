@@ -307,12 +307,11 @@
       "DIRECT": "En direct"
     },
     "totals": {
-      "total_one": "{{count}} entrée au total",
-      "total_other": "{{count}} entrées au total",
-      "online_one": "dont {{count}} en ligne",
-      "online_other": "dont {{count}} en ligne",
-      "direct_one": "dont {{count}} en direct",
-      "direct_other": "dont {{count}} en direct"
+      "totalLabel": "Total",
+      "onlineLabel": "En ligne",
+      "directLabel": "En direct",
+      "count_one": "{{count}} entrée",
+      "count_other": "{{count}} entrées"
     },
     "noNameLabel": "Nom non indiqué"
   },
