@@ -49,7 +49,6 @@ export function CashPositionPanel() {
             <span>{t('dashboard.cash.total')}</span>
             <strong>{formatFcfa(data.totalBalance)}</strong>
           </div>
-          <p className={styles.kNote}>{t('dashboard.cash.tapHint')}</p>
         </>
       )}
     </section>
@@ -61,8 +60,8 @@ function CashBox({ row }: { row: CashPositionRow }) {
   const donations =
     row.type === 'PROJECT' ? `/contributions?projectId=${row.id}` : `/contributions?categoryId=${row.id}`
   return (
-    <details className={styles.box}>
-      <summary>
+    <div className={styles.box}>
+      <div className={styles.boxHead}>
         <span className={styles.boxName}>
           {row.name}
           {row.type === 'PROJECT' && row.status !== 'ACTIVE' && (
@@ -72,34 +71,34 @@ function CashBox({ row }: { row: CashPositionRow }) {
           )}
         </span>
         <strong className={row.balance < 0 ? styles.boxNeg : undefined}>{formatFcfa(row.balance)}</strong>
-        <Icon name="arrowDown" size={16} />
-      </summary>
-      <dl className={styles.boxDetail}>
+      </div>
+      {/* Détail visible d'emblée : d'où vient l'argent, et ce qui reste libre après les sorties validées. */}
+      <dl className={styles.boxParts}>
         <div>
-          <dt>{t('dashboard.cash.online')}</dt>
+          <dt>{t('dashboard.cash.onlineShort')}</dt>
           <dd>{formatFcfa(row.online)}</dd>
         </div>
         <div>
-          <dt>{t('dashboard.cash.manual')}</dt>
+          <dt>{t('dashboard.cash.manualShort')}</dt>
           <dd>{formatFcfa(row.manual)}</dd>
         </div>
         {row.pendingOut > 0 && (
           <>
             <div>
-              <dt>{t('dashboard.cash.pending')}</dt>
+              <dt>{t('dashboard.cash.pendingShort')}</dt>
               <dd>− {formatFcfa(row.pendingOut)}</dd>
             </div>
             <div className={styles.boxFree}>
-              <dt>{t('dashboard.cash.free')}</dt>
+              <dt>{t('dashboard.cash.freeShort')}</dt>
               <dd>{formatFcfa(row.balance - row.pendingOut)}</dd>
             </div>
           </>
         )}
       </dl>
       <div className={styles.boxLinks}>
-        <Link to={donations}>{t('dashboard.cash.seeDonations')}</Link>
+        <Link to={donations}>{t('dashboard.cash.seeDonations')} ›</Link>
         {row.type === 'PROJECT' && <Link to={`/projects/${row.id}`}>{t('dashboard.cash.seeProject')}</Link>}
       </div>
-    </details>
+    </div>
   )
 }
