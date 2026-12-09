@@ -1,3 +1,4 @@
+import { useIsFetching } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -31,6 +32,9 @@ export function AppLayout() {
   const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null)
   const moreOpen = moreOpenOn === pathname
   const setMoreOpen = (open: boolean) => setMoreOpenOn(open ? pathname : null)
+  // Même principe pour la feuille des raccourcis (bouton « + » des pages sans liste propre).
+  const [actionsOpenOn, setActionsOpenOn] = useState<string | null>(null)
+  const actionsOpen = actionsOpenOn === pathname
   const currentUser = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
   const permissions = currentUser?.permissions ?? []
@@ -66,7 +70,9 @@ export function AppLayout() {
   // Le titre de la barre supérieure suit la section courante (la plus longue correspondance).
   const current = [...navItems]
     .reverse()
-    .find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)))
+    .find((item) =>
+      item.to === '/' ? pathname === '/' || pathname.startsWith('/accueil/') : pathname.startsWith(item.to),
+    )
   const currentLabel = current?.label ?? t('nav.dashboard')
   // Page de détail ou formulaire : on affiche une flèche retour à la place du titre seul.
   const isDeep = !!current && pathname !== current.to
@@ -78,10 +84,17 @@ export function AppLayout() {
   // Formulaire (création / modification) : écran de saisie plein écran sur téléphone, sans la barre
   // d'onglets ; la barre d'étapes ou d'enregistrement se pose tout en bas.
   const isForm = /\/(new|edit)$/.test(pathname)
+  // Raccourcis de saisie, proposés partout (sauf l'accueil qui les affiche déjà en grand).
+  const shortcuts = SHORTCUTS.filter((s) => s.permissions.some((p) => permissions.includes(p)))
+  const showActions = !fab && !isDeep && !isForm && pathname !== '/' && shortcuts.length > 0
 
   return (
-    <div className={`${styles.shell} ${isForm ? styles.formMode : ''}`} onFocus={keepFieldVisible}>
+    <div
+      className={`${styles.shell} ${isForm ? styles.formMode : ''} ${isDeep ? '' : styles.topLevel}`}
+      onFocus={keepFieldVisible}
+    >
       <LoadingBar />
+      <PageLoader />
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <div className={styles.crest}>
@@ -148,6 +161,44 @@ export function AppLayout() {
         <Link to={fab.to} className={styles.fab} aria-label={t(fab.label)}>
           <Icon name="plus" size={26} strokeWidth={2.4} />
         </Link>
+      )}
+
+      {showActions && (
+        <button
+          type="button"
+          className={styles.fab}
+          aria-label={t('dashboard.shortcuts.title')}
+          aria-expanded={actionsOpen}
+          onClick={() => setActionsOpenOn(actionsOpen ? null : pathname)}
+        >
+          <Icon name="plus" size={26} strokeWidth={2.4} />
+        </button>
+      )}
+
+      {actionsOpen && (
+        <div className={styles.sheetBackdrop} onClick={() => setActionsOpenOn(null)}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-label={t('dashboard.shortcuts.title')}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className={styles.sheetGrip} aria-hidden="true" />
+            <p className={styles.sheetUser}>{t('dashboard.shortcuts.title')}</p>
+            <ul className={styles.sheetList}>
+              {shortcuts.map((s) => (
+                <li key={s.to}>
+                  <Link to={s.to} className={styles.sheetItem}>
+                    <span className={styles.sheetIcon}>
+                      <Icon name={s.icon} size={20} />
+                    </span>
+                    {t(s.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
 
       <nav className={styles.tabbar} aria-label={t('nav.main')}>
@@ -226,6 +277,39 @@ function keepFieldVisible(event: React.FocusEvent) {
   if (!el.matches('input:not([type=checkbox]):not([type=radio]), select, textarea')) return
   window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
 }
+
+/**
+ * Rond de chargement au centre de l'écran tant qu'une page attend ses premières données (rien à
+ * afficher encore). Les rafraîchissements suivants n'utilisent que la fine barre du haut.
+ */
+function PageLoader() {
+  const { t } = useTranslation()
+  const waiting = useIsFetching({ predicate: (q) => q.state.data === undefined }) > 0
+  if (!waiting) return null
+  return (
+    <div className={styles.loader} role="status" aria-label={t('app.loading')}>
+      <span />
+    </div>
+  )
+}
+
+/** Raccourcis de saisie (feuille du bouton « + » sur les pages sans liste propre). */
+const SHORTCUTS: { to: string; icon: IconName; label: string; permissions: string[] }[] = [
+  {
+    to: '/contributions/new',
+    icon: 'arrowDown',
+    label: 'contributions.new',
+    permissions: ['MANAGE_CONTRIBUTIONS'],
+  },
+  { to: '/withdrawals/new', icon: 'arrowUp', label: 'withdrawals.new', permissions: ['MANAGE_WITHDRAWALS'] },
+  {
+    to: '/transfers/new',
+    icon: 'swap',
+    label: 'transfers.new',
+    permissions: ['MANAGE_WITHDRAWALS', 'VALIDATE_WITHDRAWALS'],
+  },
+  { to: '/projects/new', icon: 'folder', label: 'projects.new', permissions: ['MANAGE_PROJECTS'] },
+]
 
 /** Sections de la barre d'onglets (téléphone) ; les autres vont dans « Plus ». */
 const TAB_PATHS = ['/', '/contributions', '/withdrawals', '/projects']
