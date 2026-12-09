@@ -5,7 +5,10 @@ import lombok.RequiredArgsConstructor;
 import org.mla.finance.domain.Donor;
 import org.mla.finance.domain.MemberStatus;
 import org.mla.finance.exception.ConflictException;
+import org.mla.finance.domain.User;
+import org.mla.finance.domain.UserStatus;
 import org.mla.finance.repository.DonorRepository;
+import org.mla.finance.repository.UserRepository;
 import org.mla.finance.web.dto.MemberRequest;
 import org.mla.finance.web.dto.MemberResponse;
 import org.springframework.stereotype.Service;
@@ -13,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Annuaire des personnes : membres du MLA (responsables et membres, onglet Membres) et tiers
@@ -24,15 +29,18 @@ import java.util.List;
 public class MemberService {
 
     private final DonorRepository donorRepository;
+    private final UserRepository userRepository;
     private final AuditLogService auditLogService;
 
     @Transactional(readOnly = true)
     public List<MemberResponse> list() {
+        Map<Long, UserStatus> accounts = userRepository.findByDonorIsNotNull().stream()
+            .collect(Collectors.toMap(u -> u.getDonor().getId(), User::getStatus, (a, b) -> a));
         return donorRepository.findAll().stream()
             .sorted(Comparator
                 .comparing((Donor d) -> d.getMemberRole() == null ? 2 : d.getMemberRole().ordinal())
                 .thenComparing(d -> d.getLabel() == null ? "" : d.getLabel().toLowerCase()))
-            .map(MemberResponse::from)
+            .map(d -> MemberResponse.from(d, accounts.get(d.getId())))
             .toList();
     }
 

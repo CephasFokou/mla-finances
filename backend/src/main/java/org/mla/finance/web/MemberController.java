@@ -2,6 +2,7 @@ package org.mla.finance.web;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.mla.finance.service.MemberAccountService;
 import org.mla.finance.service.MemberService;
 import org.mla.finance.web.dto.MemberRequest;
 import org.mla.finance.web.dto.MemberResponse;
@@ -25,6 +26,7 @@ import java.util.List;
 public class MemberController {
 
     private final MemberService memberService;
+    private final MemberAccountService memberAccountService;
 
     @GetMapping
     public List<MemberResponse> list() {
@@ -42,5 +44,13 @@ public class MemberController {
     @PreAuthorize("hasAuthority('MANAGE_CONTRIBUTIONS')")
     public MemberResponse update(@PathVariable Long id, @Valid @RequestBody MemberRequest request) {
         return memberService.update(id, request);
+    }
+
+    /** Crée le compte membre de cette personne et lui envoie l'invitation (email de sa fiche). */
+    @PostMapping("/{id}/account")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('MANAGE_USERS')")
+    public MemberResponse createAccount(@PathVariable Long id) {
+        return memberAccountService.create(id);
     }
 }

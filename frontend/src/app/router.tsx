@@ -23,6 +23,7 @@ import { ReportsPage } from '../pages/reports/ReportsPage'
 import { AdministrationPage } from '../pages/administration/AdministrationPage'
 import { UserInvitePage } from '../pages/administration/UserInvitePage'
 import { MediaPage } from '../pages/media/MediaPage'
+import { MyHistoryPage } from '../pages/me/MyHistoryPage'
 import { NewBannerPage } from '../pages/media/NewBannerPage'
 import { BannerOrderPage } from '../pages/media/BannerOrderPage'
 import { NewVisualPage } from '../pages/media/NewVisualPage'
@@ -241,6 +242,14 @@ export const router = createBrowserRouter([
               <RequirePermission permission="MANAGE_MEDIA">
                 <NewVisualPage />
               </RequirePermission>
+            ),
+          },
+          {
+            path: 'mon-espace',
+            element: (
+              <RequireSection section="myHistory">
+                <MyHistoryPage />
+              </RequireSection>
             ),
           },
           { path: 'unauthorized', element: <UnauthorizedPage /> },

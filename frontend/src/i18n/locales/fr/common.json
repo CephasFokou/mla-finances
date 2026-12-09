@@ -25,8 +25,10 @@
       "contributions": "Entrées",
       "withdrawals": "Sorties",
       "projects": "Collectes",
-      "more": "Plus"
-    }
+      "more": "Plus",
+      "myHistory": "Historique"
+    },
+    "myHistory": "Mon historique"
   },
   "login": {
     "title": "Connexion",
@@ -1077,7 +1079,26 @@
       "email": "Email",
       "remark": "Remarque"
     },
-    "searchLabel": "Chercher un nom"
+    "searchLabel": "Chercher un nom",
+    "account": {
+      "title": "Créer le compte de {{name}}",
+      "explain": "Une invitation part à {{email}}. En choisissant son mot de passe, ce membre pourra voir uniquement ses propres contributions et télécharger son relevé. Il ne voit rien d'autre du back-office.",
+      "confirm": "Envoyer l'invitation",
+      "sent": "Invitation envoyée à {{name}} ({{email}}).",
+      "error": "Le compte n'a pas pu être créé.",
+      "create": "Créer le compte membre de {{name}}",
+      "needEmail": "{{name}} n'a pas d'email : ajoutez-le sur sa fiche pour créer son compte",
+      "status": {
+        "PENDING_INVITATION": "Compte membre : invitation envoyée, pas encore activé",
+        "ACTIVE": "Compte membre actif",
+        "SUSPENDED": "Compte membre suspendu"
+      },
+      "statusShort": {
+        "PENDING_INVITATION": "Invité",
+        "ACTIVE": "Compte",
+        "SUSPENDED": "Suspendu"
+      }
+    }
   },
   "transfers": {
     "new": "Transfert interne",
@@ -1326,5 +1347,22 @@
   },
   "actionBar": {
     "more": "Plus d'actions"
+  },
+  "me": {
+    "title": "Mon historique",
+    "hello": "Bonjour {{name}}",
+    "subtitle": "Vos contributions et vos dons au MLA.",
+    "year": "Année",
+    "statement": "Mon relevé PDF",
+    "statementError": "Le relevé n'a pas pu être téléchargé. Réessayez dans un instant.",
+    "error": "Impossible d'afficher votre historique pour le moment.",
+    "total": "Total {{year}}",
+    "monthlyTotal": "Mensuelles",
+    "otherTotal": "Autres dons",
+    "monthsTitle": "Mes contributions mensuelles",
+    "unpaid": "Non versé",
+    "suggested": "Montant habituel : {{amount}} par mois.",
+    "entriesTitle": "Détail de mes versements",
+    "empty": "Aucun versement enregistré pour {{year}}."
   }
 }

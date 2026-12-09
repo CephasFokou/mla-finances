@@ -73,6 +73,8 @@ export interface Member {
   email: string | null
   phone: string | null
   remark: string | null
+  /** Compte membre (accès à son historique) : null s'il n'en a pas. */
+  accountStatus: 'PENDING_INVITATION' | 'ACTIVE' | 'SUSPENDED' | null
 }
 
 export interface MemberInput {

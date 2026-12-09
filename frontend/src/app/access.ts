@@ -18,6 +18,8 @@ export const SECTION_ACCESS = {
   paymentTransactions: ['MANAGE_CONTRIBUTIONS', 'VIEW_AUDIT_LOG'],
   administration: ['MANAGE_USERS'],
   media: ['MANAGE_MEDIA'],
+  // Compte membre : son historique seulement.
+  myHistory: ['VIEW_OWN_HISTORY'],
 } as const satisfies Record<string, readonly string[]>
 
 export type Section = keyof typeof SECTION_ACCESS
@@ -34,6 +36,7 @@ export const SECTION_PATHS: { section: Section; to: string }[] = [
   { section: 'paymentTransactions', to: '/payment-transactions' },
   { section: 'administration', to: '/administration' },
   { section: 'media', to: '/media' },
+  { section: 'myHistory', to: '/mon-espace' },
 ]
 
 export function canAccess(permissions: readonly string[], section: Section): boolean {

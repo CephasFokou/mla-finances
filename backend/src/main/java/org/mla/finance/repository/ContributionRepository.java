@@ -109,4 +109,7 @@ public interface ContributionRepository extends JpaRepository<Contribution, Long
     /** Dons d'un membre à une collecte, le plus récent d'abord. */
     @Query("select c from Contribution c where c.donor.id = :donorId and c.project.id = :projectId order by c.id desc")
     List<Contribution> projectEntries(@Param("donorId") Long donorId, @Param("projectId") Long projectId);
+
+    /** Toutes les écritures d'une personne (espace membre), la plus récente d'abord. */
+    List<Contribution> findByDonorIdOrderByTransactionDateDescIdDesc(Long donorId);
 }
