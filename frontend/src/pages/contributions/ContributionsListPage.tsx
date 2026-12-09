@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
+import { Stat, StatGrid } from '../../components/ui/Stat'
 import { MobileCards } from '../../components/ui/MobileCards'
 import ui from '../../components/ui/ui.module.scss'
 import { contributionsApi } from '../../features/contributions/api'
@@ -16,7 +17,7 @@ import {
 } from '../../features/reference-data/hooks'
 import { downloadTextFile } from '../../lib/download'
 import { INFLOW_NATURES, type MovementNature } from '../../features/ledger/types'
-import { formatDate, formatFcfa, formatMonth, formatSignedAmount, personLabel } from '../../lib/format'
+import { formatDate, formatMonth, formatSignedAmount, personLabel } from '../../lib/format'
 import { MovementPill } from './MovementPill'
 import styles from './ContributionsListPage.module.scss'
 import { useHasPermission } from '../../store/authStore'
@@ -188,19 +189,28 @@ export function ContributionsListPage() {
       </FilterBar>
 
       {summary && (
-        <div className={styles.totals} aria-live="polite">
-          <div>
-            <span>{t('contributions.totals.total', { count: summary.count })}</span>
-            <strong>{formatFcfa(summary.total)}</strong>
-          </div>
-          <div>
-            <span>{t('contributions.totals.online', { count: summary.onlineCount })}</span>
-            <strong>{formatFcfa(summary.onlineTotal)}</strong>
-          </div>
-          <div>
-            <span>{t('contributions.totals.direct', { count: summary.directCount })}</span>
-            <strong>{formatFcfa(summary.directTotal)}</strong>
-          </div>
+        <div aria-live="polite">
+          <StatGrid lead>
+            <Stat
+              label={t('contributions.totals.totalLabel')}
+              value={summary.total}
+              unit="FCFA"
+              sub={t('contributions.totals.count', { count: summary.count })}
+              tone="brand"
+            />
+            <Stat
+              label={t('contributions.totals.onlineLabel')}
+              value={summary.onlineTotal}
+              unit="FCFA"
+              sub={t('contributions.totals.count', { count: summary.onlineCount })}
+            />
+            <Stat
+              label={t('contributions.totals.directLabel')}
+              value={summary.directTotal}
+              unit="FCFA"
+              sub={t('contributions.totals.count', { count: summary.directCount })}
+            />
+          </StatGrid>
         </div>
       )}
 

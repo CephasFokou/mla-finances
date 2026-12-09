@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { FilterBar, FilterField, FilterTabs } from '../../components/ui/FilterBar'
 import { Icon } from '../../components/ui/Icon'
 import { IconButton } from '../../components/ui/IconButton'
+import { Stat, StatGrid } from '../../components/ui/Stat'
 import ui from '../../components/ui/ui.module.scss'
 import {
   useBulkReminderMutation,
@@ -196,15 +197,15 @@ export function RemindersPage() {
       )}
 
       {data && (
-        <div className={`${ui.kpiRow} ${styles.kpiStrip}`}>
-          <Kpi
+        <StatGrid compact>
+          <Stat
             label={t('reminders.kpi.upToDate')}
             value={`${data.summary.upToDate} / ${data.summary.members}`}
           />
-          <Kpi label={t('reminders.kpi.unpaid')} value={data.summary.unpaid} />
-          <Kpi label={t('reminders.kpi.remindable')} value={data.summary.remindable} />
-          <Kpi label={t('reminders.kpi.sent')} value={data.summary.remindersSent} />
-        </div>
+          <Stat label={t('reminders.kpi.unpaid')} value={data.summary.unpaid} />
+          <Stat label={t('reminders.kpi.remindable')} value={data.summary.remindable} />
+          <Stat label={t('reminders.kpi.sent')} value={data.summary.remindersSent} />
+        </StatGrid>
       )}
 
       <FilterBar
@@ -457,17 +458,6 @@ export function RemindersPage() {
         </div>
       )}
     </section>
-  )
-}
-
-function Kpi({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className={ui.card}>
-      <div className={ui.kpiLabel}>
-        <span>{label}</span>
-      </div>
-      <div className={ui.kpiValue}>{value}</div>
-    </div>
   )
 }
 
