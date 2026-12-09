@@ -93,7 +93,12 @@ public class UserService {
         }
         user.setInvitationToken(UUID.randomUUID().toString());
         user.setInvitationExpiresAt(Instant.now().plus(INVITATION_VALIDITY_DAYS, ChronoUnit.DAYS));
-        emailService.sendInvitationEmail(user, user.getInvitationToken());
+        // Compte membre (lié à une fiche) : même texte que la première invitation membre.
+        if (user.getDonor() != null) {
+            emailService.sendMemberInvitationEmail(user, user.getInvitationToken());
+        } else {
+            emailService.sendInvitationEmail(user, user.getInvitationToken());
+        }
         auditLogService.record("USER", id, "RESEND_INVITATION", "Invitation renvoyée à " + user.getFullName());
         return UserResponse.from(user);
     }
