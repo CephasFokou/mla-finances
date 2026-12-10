@@ -46,7 +46,7 @@
     "useCode": "Recevoir un code à la place",
     "usePassword": "Se connecter avec un mot de passe",
     "code": {
-      "lead": "Vous recevrez un code à 6 chiffres : pas besoin de mot de passe.",
+      "lead": "Vous recevrez un code à 6 chiffres.",
       "send": "Recevoir mon code",
       "sentTo": "Si un compte existe pour {{email}}, un code vient d'y être envoyé. Il est valable 10 minutes.",
       "label": "Code reçu par email",
