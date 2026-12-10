@@ -85,8 +85,8 @@ public class KapsoWebhookService {
 
     private void inbound(JsonNode payload, JsonNode message) {
         String wamid = text(message.path("id"));
-        String number = WhatsAppChannel.normalize(firstNonBlank(
-            text(payload.path("conversation").path("phone_number")), text(message.path("from"))));
+        String sender = firstNonBlank(text(message.path("from")), text(payload.path("conversation").path("phone_number")));
+        String number = WhatsAppChannel.normalize(sender);
         if (wamid == null || number == null) {
             log.info("Relances : message WhatsApp entrant ignoré (numéro non reconnu)");
             return;
@@ -143,7 +143,10 @@ public class KapsoWebhookService {
 
         Optional<ReminderResponseService.Outcome> outcome =
             responseService.respond(rc.getId(), ReminderChannel.WHATSAPP, type, date, reference, body, wamid);
-        outcome.ifPresent(o -> reply(number, rc.getId(), o));
+        // Réponse au numéro exact qui a écrit (ancien format 237 + 8 chiffres compris), pas au numéro converti :
+        // c'est lui qui ouvre la fenêtre de 24 h chez Kapso, sinon la suite est refusée et le membre n'a plus rien.
+        String replyTo = sender.replaceAll("\\D", "");
+        outcome.ifPresent(o -> reply(replyTo, rc.getId(), o));
     }
 
     /** Réponse au membre, hors transaction (le message reçu ouvre la fenêtre de 24 h : texte ou liste libres). */
