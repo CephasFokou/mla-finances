@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -175,5 +176,21 @@ class LoginCodeTest {
         assertThat(userRepository.findByDonorId(a.getId())).isEmpty();
         assertThat(userRepository.findByDonorId(b.getId())).isEmpty();
         verify(emailService, never()).sendLoginCodeEmail(any(), anyString(), anyLong());
+    }
+
+    @Test
+    void withoutTheWhatsAppTemplateOnlyEmailIsOffered() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/login-options")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.whatsapp").value(false));
+        donorRepository.save(Donor.builder().displayName("Sans modèle").fullName("Sans Modele").email("sans.modele@example.test")
+            .phone("690000010").memberRole(MemberRole.MEMBRE).memberStatus(MemberStatus.ACTIVE).build());
+        request("690000010").andExpect(status().isNoContent());
+        verify(emailService, never()).sendLoginCodeEmail(any(), anyString(), anyLong());
+    }
+
+    @Test
+    void anEmptyIdentifierIsRefused() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login-code").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
     }
 }

@@ -4,16 +4,27 @@ import { useNavigate } from 'react-router-dom'
 
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
-import { useRequestLoginCodeMutation, useVerifyLoginCodeMutation } from '../../features/auth/hooks'
+import {
+  useLoginOptionsQuery,
+  useRequestLoginCodeMutation,
+  useVerifyLoginCodeMutation,
+} from '../../features/auth/hooks'
 import { ApiError } from '../../lib/apiClient'
 import { useAuthStore } from '../../store/authStore'
 import styles from './LoginPage.module.scss'
 
 const RESEND_SECONDS = 60
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE = /^\+?[\d\s.()-]{8,20}$/
+
+/** Numéro masqué à l'étape 2 : seuls les 4 derniers chiffres restent lisibles. */
+function maskPhone(phone: string) {
+  return `•••• ${phone.replace(/\D/g, '').slice(-4)}`
+}
 
 /**
- * Connexion par code : 1) l'adresse email, 2) le code à 6 chiffres reçu par email. Le serveur répond toujours de
+ * Connexion par code : 1) l'adresse email ou, si le serveur le propose, le numéro WhatsApp, 2) le code à 6 chiffres
+ * reçu là où il a été saisi. Le serveur répond toujours de
  * la même façon à l'étape 1 (on ne dit jamais si un compte existe). Un nouveau code au plus toutes les 60 s.
  */
 export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
@@ -22,6 +33,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
   const setSession = useAuthStore((state) => state.setSession)
   const requestCode = useRequestLoginCodeMutation()
   const verifyCode = useVerifyLoginCodeMutation()
+  const whatsapp = useLoginOptionsQuery().data?.whatsapp ?? false
   const [email, setEmail] = useState('')
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [code, setCode] = useState('')
@@ -37,7 +49,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
   const send = async (address: string) => {
     setError(null)
     try {
-      await requestCode.mutateAsync({ email: address })
+      await requestCode.mutateAsync({ identifier: address })
       setSentTo(address)
       setCode('')
       setWait(RESEND_SECONDS)
@@ -50,7 +62,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
     if (!sentTo) return
     setError(null)
     try {
-      const response = await verifyCode.mutateAsync({ email: sentTo, code })
+      const response = await verifyCode.mutateAsync({ identifier: sentTo, code })
       setSession(response.token, response.user)
       navigate('/')
     } catch (e) {
@@ -66,7 +78,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
   )
 
   if (!sentTo) {
-    const valid = EMAIL.test(email.trim())
+    const valid = EMAIL.test(email.trim()) || (whatsapp && PHONE.test(email.trim()))
     return (
       <form
         className={styles.form}
@@ -81,11 +93,11 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
           <p className={styles.lead}>{t('login.lead')}</p>
         </div>
         <label className={ui.field} htmlFor="code-email">
-          {t('login.code.identifier')}
+          {t(whatsapp ? 'login.code.identifierWhatsApp' : 'login.code.identifier')}
           <input
             id="code-email"
-            type="email"
-            autoComplete="email"
+            type={whatsapp ? 'text' : 'email'}
+            autoComplete={whatsapp ? 'username' : 'email'}
             placeholder={t('login.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -106,6 +118,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
   }
 
   const digits = code.replace(/\D/g, '')
+  const byWhatsApp = !sentTo.includes('@')
   return (
     <form
       className={styles.form}
@@ -117,10 +130,14 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
     >
       <div>
         <h1>{t('login.title')}</h1>
-        <p className={styles.lead}>{t('login.code.sentTo', { email: sentTo })}</p>
+        <p className={styles.lead}>
+          {byWhatsApp
+            ? t('login.code.sentToWhatsApp', { phone: maskPhone(sentTo) })
+            : t('login.code.sentTo', { email: sentTo })}
+        </p>
       </div>
       <label className={ui.field} htmlFor="login-code">
-        {t('login.code.label')}
+        {t(byWhatsApp ? 'login.code.labelWhatsApp' : 'login.code.label')}
         <input
           id="login-code"
           className={styles.codeInput}
@@ -132,7 +149,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
         />
-        <span className={ui.hint}>{t('login.code.spam')}</span>
+        {!byWhatsApp && <span className={ui.hint}>{t('login.code.spam')}</span>}
       </label>
       {errorBanner}
       <button
@@ -159,7 +176,7 @@ export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
             setError(null)
           }}
         >
-          {t('login.code.otherEmail')}
+          {t(byWhatsApp ? 'login.code.otherPhone' : 'login.code.otherEmail')}
         </button>
       </div>
     </form>
