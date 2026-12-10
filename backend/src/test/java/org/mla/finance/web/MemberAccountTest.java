@@ -17,12 +17,14 @@ import org.mla.finance.repository.ContributionRepository;
 import org.mla.finance.repository.DonationCategoryRepository;
 import org.mla.finance.repository.DonorRepository;
 import org.mla.finance.repository.PaymentChannelRepository;
+import org.mla.finance.repository.RoleRepository;
 import org.mla.finance.repository.UserRepository;
 import org.mla.finance.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -43,6 +45,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,6 +65,7 @@ class MemberAccountTest {
     @Autowired ContributionRepository contributionRepository;
     @Autowired DonationCategoryRepository categoryRepository;
     @Autowired PaymentChannelRepository channelRepository;
+    @Autowired RoleRepository roleRepository;
     @MockBean EmailService emailService;
 
     Donor ruth;
@@ -185,5 +189,48 @@ class MemberAccountTest {
     void staffCannotOpenMemberShortcuts() throws Exception {
         mockMvc.perform(get("/api/v1/me/shortcuts").with(as("999", "MANAGE_CONTRIBUTIONS")))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void memberRoleIsNeverGivenByHandToAStaffAccount() throws Exception {
+        Long memberRole = roleRepository.findByName("MEMBRE").orElseThrow().getId();
+        Long staffRole = roleRepository.findAll().stream().filter(r -> !r.getName().equals("MEMBRE")).findFirst()
+            .orElseThrow().getId();
+        // À l'invitation d'un membre de l'équipe.
+        mockMvc.perform(post("/api/v1/users").with(as("999", "MANAGE_USERS")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"equipe.role@example.test\",\"fullName\":\"Equipe Role\",\"roleIds\":["
+                    + memberRole + "]}"))
+            .andExpect(status().is4xxClientError());
+        // En modifiant les rôles d'un compte sans fiche.
+        User staff = userRepository.save(User.builder().email("staff.role@example.test").fullName("Staff Role")
+            .status(UserStatus.ACTIVE).build());
+        mockMvc.perform(put("/api/v1/users/" + staff.getId() + "/roles").with(as("999", "MANAGE_USERS"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"roleIds\":[" + staffRole + "," + memberRole + "]}"))
+            .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void aMemberGivenStaffRolesKeepsHisHistory() throws Exception {
+        User user = createAccountForRuth();
+        Long staffRole = roleRepository.findAll().stream().filter(r -> !r.getName().equals("MEMBRE")).findFirst()
+            .orElseThrow().getId();
+        mockMvc.perform(put("/api/v1/users/" + user.getId() + "/roles").with(as("999", "MANAGE_USERS"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"roleIds\":[" + staffRole + "]}"))
+            .andExpect(status().isOk());
+        assertThat(userRepository.findById(user.getId()).orElseThrow().getRoles()).extracting(r -> r.getName())
+            .contains("MEMBRE");
+    }
+
+    @Test
+    void ownHistoryStaysAMemberThing() throws Exception {
+        Long memberRole = roleRepository.findByName("MEMBRE").orElseThrow().getId();
+        Long staffRole = roleRepository.findAll().stream().filter(r -> !r.getName().equals("MEMBRE")).findFirst()
+            .orElseThrow().getId();
+        mockMvc.perform(put("/api/v1/roles/" + memberRole + "/permissions").with(as("999", "MANAGE_USERS"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"permissions\":[\"MANAGE_CONTRIBUTIONS\"]}"))
+            .andExpect(status().is4xxClientError());
+        mockMvc.perform(put("/api/v1/roles/" + staffRole + "/permissions").with(as("999", "MANAGE_USERS"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"permissions\":[\"VIEW_OWN_HISTORY\"]}"))
+            .andExpect(status().is4xxClientError());
     }
 }

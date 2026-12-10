@@ -59,6 +59,7 @@ public class UserService {
             throw new ConflictException("Un utilisateur avec l'adresse '" + request.email() + "' existe déjà.");
         }
         Set<Role> roles = resolveRoles(request.roleIds());
+        refuseMemberRoleWithoutFile(roles);
 
         User user = User.builder()
             .email(request.email())
@@ -78,6 +79,12 @@ public class UserService {
     public UserResponse updateRoles(Long id, UserRolesUpdateRequest request) {
         User user = find(id);
         Set<Role> roles = resolveRoles(request.roleIds());
+        if (user.getDonor() == null) {
+            refuseMemberRoleWithoutFile(roles);
+        } else {
+            // Compte lié à une fiche de membre : il garde toujours son historique, quels que soient ses autres rôles.
+            roleRepository.findByName(MemberAccountService.MEMBER_ROLE).ifPresent(roles::add);
+        }
         user.getRoles().clear();
         user.getRoles().addAll(roles);
         auditLogService.record("USER", id, "UPDATE_ROLES",
@@ -123,6 +130,17 @@ public class UserService {
         user.setStatus(UserStatus.ACTIVE);
         auditLogService.record("USER", id, "REACTIVATE", "Compte de " + user.getFullName() + " réactivé");
         return UserResponse.from(user);
+    }
+
+    /**
+     * Le rôle MEMBRE (« Mon historique ») n'a de sens que pour un compte lié à une fiche de membre : il ne se coche
+     * pas à la main, il vient de la fiche (page Membres, ou connexion par code du membre).
+     */
+    private static void refuseMemberRoleWithoutFile(Set<Role> roles) {
+        if (roles.stream().anyMatch(r -> MemberAccountService.MEMBER_ROLE.equals(r.getName()))) {
+            throw new BusinessRuleViolationException("MEMBER_ROLE_NEEDS_FILE",
+                "Le rôle Membre vient de la fiche du membre (page Membres) : il ne s'attribue pas ici.");
+        }
     }
 
     private Set<Role> resolveRoles(List<Long> roleIds) {

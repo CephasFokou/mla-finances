@@ -75,6 +75,20 @@ public class User {
     @Column(name = "password_reset_token_expires_at")
     private Instant passwordResetTokenExpiresAt;
 
+    /** Connexion par code reçu par email : empreinte du code (jamais le code en clair), validité, envoi, essais. */
+    @Column(name = "login_code_hash", length = 100)
+    private String loginCodeHash;
+
+    @Column(name = "login_code_expires_at")
+    private Instant loginCodeExpiresAt;
+
+    @Column(name = "login_code_sent_at")
+    private Instant loginCodeSentAt;
+
+    @Builder.Default
+    @Column(name = "login_code_attempts", nullable = false)
+    private int loginCodeAttempts = 0;
+
     /** Compte membre : la fiche du membre dont ce compte voit l'historique (null pour l'équipe du MLA). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "donor_id")

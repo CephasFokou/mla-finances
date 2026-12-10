@@ -11,12 +11,15 @@ import org.mla.finance.web.dto.ActivateAccountRequest;
 import org.mla.finance.web.dto.AuthResponse;
 import org.mla.finance.web.dto.CurrentUserResponse;
 import org.mla.finance.web.dto.ForgotPasswordRequest;
+import org.mla.finance.web.dto.LoginCodeRequest;
+import org.mla.finance.web.dto.LoginCodeVerifyRequest;
 import org.mla.finance.web.dto.LoginRequest;
 import org.mla.finance.web.dto.ResetPasswordRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -42,11 +45,19 @@ public class AuthService {
      *  la traite. */
     private static final long RESET_TOKEN_VALIDITY_MINUTES = 60;
 
+    /** Connexion par code : 6 chiffres, 10 minutes, 5 essais, un nouveau code au plus toutes les 60 secondes. */
+    static final long LOGIN_CODE_VALIDITY_MINUTES = 10;
+    static final int LOGIN_CODE_MAX_ATTEMPTS = 5;
+    static final long LOGIN_CODE_RESEND_SECONDS = 60;
+    private static final String LOGIN_CODE_INVALID = "Code incorrect ou expiré. Demandez un nouveau code.";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
     private final AuditLogService auditLogService;
+    private final MemberAccountService memberAccountService;
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmailIgnoreCase(request.email())
@@ -110,6 +121,67 @@ public class AuthService {
         JwtService.IssuedToken issued = jwtService.issue(user);
         auditLogService.record("USER", user.getId(), "RESET_PASSWORD", "Mot de passe réinitialisé pour " + user.getFullName());
         return AuthResponse.of(issued, user);
+    }
+
+    /**
+     * Envoie un code de connexion à 6 chiffres. Comptes concernés : tout compte actif, et un compte membre encore en
+     * attente d'invitation (le code prouve l'accès à l'email, comme le lien d'invitation). Rien n'est dit à
+     * l'appelant (même réponse dans tous les cas) ; un nouveau code n'est émis qu'après 60 secondes.
+     */
+    public void requestLoginCode(LoginCodeRequest request) {
+        String email = request.email().trim();
+        // Pas encore de compte : un membre dont la fiche porte cet email en a un par défaut, ouvert ici.
+        userRepository.findByEmailIgnoreCase(email)
+            .or(() -> memberAccountService.openOnFirstCode(email))
+            .filter(AuthService::canUseLoginCode)
+            .filter(user -> user.getLoginCodeSentAt() == null
+                || user.getLoginCodeSentAt().isBefore(Instant.now().minusSeconds(LOGIN_CODE_RESEND_SECONDS)))
+            .ifPresent(user -> {
+                String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+                user.setLoginCodeHash(passwordEncoder.encode(code));
+                user.setLoginCodeExpiresAt(Instant.now().plus(LOGIN_CODE_VALIDITY_MINUTES, ChronoUnit.MINUTES));
+                user.setLoginCodeSentAt(Instant.now());
+                user.setLoginCodeAttempts(0);
+                emailService.sendLoginCodeEmail(user, code, LOGIN_CODE_VALIDITY_MINUTES);
+                auditLogService.record("USER", user.getId(), "LOGIN_CODE_SENT", "Code de connexion envoyé à " + user.getFullName());
+            });
+    }
+
+    /** Connexion avec le code : usage unique, 5 essais au plus, puis il faut en redemander un. */
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
+    public AuthResponse verifyLoginCode(LoginCodeVerifyRequest request) {
+        User user = userRepository.findByEmailIgnoreCase(request.email().trim())
+            .filter(AuthService::canUseLoginCode)
+            .orElseThrow(() -> new AuthenticationFailedException(LOGIN_CODE_INVALID));
+        if (user.getLoginCodeHash() == null || user.getLoginCodeExpiresAt() == null
+            || user.getLoginCodeExpiresAt().isBefore(Instant.now())
+            || user.getLoginCodeAttempts() >= LOGIN_CODE_MAX_ATTEMPTS) {
+            throw new AuthenticationFailedException(LOGIN_CODE_INVALID);
+        }
+        String code = request.code().replaceAll("\\s", "");
+        if (!passwordEncoder.matches(code, user.getLoginCodeHash())) {
+            user.setLoginCodeAttempts(user.getLoginCodeAttempts() + 1);
+            throw new AuthenticationFailedException(LOGIN_CODE_INVALID);
+        }
+        user.setLoginCodeHash(null);
+        user.setLoginCodeExpiresAt(null);
+        user.setLoginCodeAttempts(0);
+        if (user.getStatus() == UserStatus.PENDING_INVITATION) {
+            // Membre invité : le code reçu sur son email vaut activation (il pourra choisir un mot de passe plus tard).
+            user.setStatus(UserStatus.ACTIVE);
+            user.setInvitationToken(null);
+            user.setInvitationExpiresAt(null);
+            auditLogService.record("USER", user.getId(), "ACTIVATE", "Compte de " + user.getFullName() + " activé par code");
+        }
+        user.setLastLoginAt(Instant.now());
+        JwtService.IssuedToken issued = jwtService.issue(user);
+        auditLogService.record("USER", user.getId(), "LOGIN", "Connexion par code de " + user.getFullName());
+        return AuthResponse.of(issued, user);
+    }
+
+    private static boolean canUseLoginCode(User user) {
+        return user.getStatus() == UserStatus.ACTIVE
+            || (user.getStatus() == UserStatus.PENDING_INVITATION && user.getDonor() != null);
     }
 
     @Transactional(readOnly = true)

@@ -26,5 +26,6 @@
     <include file="db/changelog/changes/0021-reminder-whatsapp-replies.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/changes/0022-reminder-settings-hours.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/changes/0023-member-accounts.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/0024-login-code.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
