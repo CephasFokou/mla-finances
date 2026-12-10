@@ -326,7 +326,9 @@ class ReminderWhatsAppTest {
         assertThat(webhook("whatsapp.message.received", payload)).isEqualTo(200);
 
         assertThat(caseOf(donor).getStatus()).isEqualTo(ReminderCaseStatus.ACCUSE);
-        verify(kapso).sendList(eq(donor.getPhone()), contains("Quand pensez-vous"), eq("Choisir une date"), any());
+        // La suite part au numéro exact qui a écrit : c'est lui qui ouvre la fenêtre de 24 h chez Kapso.
+        // Au numéro converti (237 6…), Kapso refuse : « Cannot send non-template messages outside the 24-hour window ».
+        verify(kapso).sendList(eq(legacy), contains("Quand pensez-vous"), eq("Choisir une date"), any());
     }
 
     @Test
