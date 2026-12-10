@@ -16,7 +16,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * Connexion par code : 1) l'adresse email, 2) le code à 6 chiffres reçu par email. Le serveur répond toujours de
  * la même façon à l'étape 1 (on ne dit jamais si un compte existe). Un nouveau code au plus toutes les 60 s.
  */
-export function LoginCodeForm({ tabs }: { tabs: ReactNode }) {
+export function LoginCodeForm({ otherWay }: { otherWay: ReactNode }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
@@ -80,10 +80,8 @@ export function LoginCodeForm({ tabs }: { tabs: ReactNode }) {
           <h1>{t('login.title')}</h1>
           <p className={styles.lead}>{t('login.lead')}</p>
         </div>
-        {tabs}
-        <p className={styles.methodHint}>{t('login.code.lead')}</p>
         <label className={ui.field} htmlFor="code-email">
-          {t('login.email')}
+          {t('login.code.identifier')}
           <input
             id="code-email"
             type="email"
@@ -92,6 +90,7 @@ export function LoginCodeForm({ tabs }: { tabs: ReactNode }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+          <span className={ui.hint}>{t('login.code.lead')}</span>
         </label>
         {errorBanner}
         <button
@@ -101,6 +100,7 @@ export function LoginCodeForm({ tabs }: { tabs: ReactNode }) {
         >
           {t('login.code.send')}
         </button>
+        {otherWay}
       </form>
     )
   }

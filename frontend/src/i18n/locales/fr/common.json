@@ -43,10 +43,10 @@
     "audit": "Accès protégé — toute tentative est journalisée.",
     "forgotPassword": "Mot de passe oublié ?",
     "genericError": "Connexion impossible. Réessayez.",
-    "useCode": "Code par email",
-    "usePassword": "Mot de passe",
+    "useCode": "Recevoir un code à la place",
+    "usePassword": "Se connecter avec un mot de passe",
     "code": {
-      "lead": "Saisissez votre email : vous recevrez un code à 6 chiffres. Pas besoin de mot de passe. Pour les membres, c'est l'email de votre fiche.",
+      "lead": "Vous recevrez un code à 6 chiffres : pas besoin de mot de passe. Membres : utilisez l'email de votre fiche.",
       "send": "Recevoir mon code",
       "sentTo": "Si un compte existe pour {{email}}, un code vient d'y être envoyé. Il est valable 10 minutes.",
       "label": "Code reçu par email",
@@ -55,9 +55,10 @@
       "resendIn": "Renvoyer un code dans {{seconds}} s",
       "otherEmail": "Changer d'adresse email",
       "spam": "Rien reçu ? Regardez dans les courriers indésirables.",
-      "invalid": "Code incorrect ou expiré. Demandez un nouveau code."
+      "invalid": "Code incorrect ou expiré. Demandez un nouveau code.",
+      "identifier": "Adresse email"
     },
-    "methods": "Façon de se connecter"
+    "or": "ou"
   },
   "dashboard": {
     "title": "Accueil {{year}}",

@@ -21,7 +21,8 @@
   overflow: hidden;
 
   @include bp.tablet {
-    grid-template-columns: 1fr;
+    // minmax(0, 1fr) : le formulaire suit la largeur de l'écran au lieu de déborder (petits téléphones).
+    grid-template-columns: minmax(0, 1fr);
     max-width: 460px;
     min-height: 0;
   }
@@ -137,6 +138,8 @@
 .submit {
   width: 100%;
   justify-content: center;
+  white-space: normal;
+  text-align: center;
 }
 
 .forgot {
@@ -181,44 +184,21 @@
   gap: var(--space-2) var(--space-5);
 }
 
-// Choix de la méthode : deux onglets visibles dès l'arrivée.
-.methods {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 var(--space-2);
-    border: none;
-    border-radius: calc(var(--radius-md) - 2px);
-    background: none;
-    color: var(--color-ink-soft);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-}
-
-.methodOn {
-  background: var(--color-surface) !important;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
-  color: var(--color-brand) !important;
-}
-
-.methodHint {
-  margin: -6px 0 0;
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: -6px 0;
   color: var(--color-ink-soft);
-  font-size: 0.88rem;
+  font-size: 0.8rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
 }
 
 .passwordLabel {

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -32,29 +32,25 @@ function savedMethod(): Method {
   }
 }
 
-/** Les deux façons de se connecter, côte à côte dès l'arrivée : code par email (par défaut) ou mot de passe. */
-function MethodTabs({ method, onChange }: { method: Method; onChange: (m: Method) => void }) {
+/** Ligne « ou » puis l'autre façon de se connecter (code <-> mot de passe). */
+function OtherWay({ icon, label, onClick }: { icon: 'mail' | 'key'; label: string; onClick: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className={styles.methods} role="tablist" aria-label={t('login.methods')}>
-      {(['code', 'password'] as const).map((m) => (
-        <button
-          key={m}
-          type="button"
-          role="tab"
-          aria-selected={method === m}
-          className={method === m ? styles.methodOn : undefined}
-          onClick={() => onChange(m)}
-        >
-          <Icon name={m === 'code' ? 'mail' : 'key'} size={15} />
-          {t(m === 'code' ? 'login.useCode' : 'login.usePassword')}
-        </button>
-      ))}
-    </div>
+    <>
+      <p className={styles.or}>{t('login.or')}</p>
+      <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${styles.submit}`} onClick={onClick}>
+        <Icon name={icon} size={16} />
+        {label}
+      </button>
+    </>
   )
 }
 
 /**
+ * Modèle « un seul champ » : par défaut on tape son identifiant et on reçoit un code là où on l'a tapé (l'email
+ * aujourd'hui, le numéro WhatsApp plus tard, sans changer l'écran). Le mot de passe reste à un clic, et le dernier
+ * choix est retenu sur l'appareil.
+ *
  * Écran de connexion (mise en page « split » des maquettes), gabarit pour les formulaires du reste
  * de l'application : React Hook Form + résolveur Zod, styles en SCSS Module colocalisé, zéro texte
  * en dur (react-i18next). RG-18 : soumission réelle sur /api/v1/auth/login (voir
@@ -77,7 +73,6 @@ export function LoginPage() {
       // Navigation privée : le choix ne sera simplement pas retenu.
     }
   }
-  const tabs: ReactNode = <MethodTabs method={method} onChange={chooseMethod} />
   const {
     register,
     handleSubmit,
@@ -117,14 +112,17 @@ export function LoginPage() {
         </aside>
 
         {method === 'code' ? (
-          <LoginCodeForm tabs={tabs} />
+          <LoginCodeForm
+            otherWay={
+              <OtherWay icon="key" label={t('login.usePassword')} onClick={() => chooseMethod('password')} />
+            }
+          />
         ) : (
           <form className={styles.form} onSubmit={onSubmit} noValidate>
             <div>
               <h1>{t('login.title')}</h1>
               <p className={styles.lead}>{t('login.lead')}</p>
             </div>
-            {tabs}
 
             <label className={ui.field} htmlFor="email">
               {t('login.email')}
@@ -168,6 +166,7 @@ export function LoginPage() {
             >
               {t('login.submit')}
             </button>
+            <OtherWay icon="mail" label={t('login.useCode')} onClick={() => chooseMethod('code')} />
             <p className={`${ui.hint} ${styles.audit}`}>{t('login.audit')}</p>
           </form>
         )}
