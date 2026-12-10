@@ -14,7 +14,7 @@ import {
   useUpdateUserRolesMutation,
   useUsersQuery,
 } from '../../features/administration/hooks'
-import type { UserResponse } from '../../features/administration/types'
+import { MEMBER_ROLE, type UserResponse } from '../../features/administration/types'
 import { ApiError } from '../../lib/apiClient'
 import { formatDateTime } from '../../lib/format'
 import { UserStatusPill } from './UserStatusPill'
@@ -49,6 +49,7 @@ function InvitationHint({ user }: { user: UserResponse }) {
 function EditRolesModal({ user, onClose }: { user: UserResponse; onClose: () => void }) {
   const { t } = useTranslation()
   const { data: roles } = useRolesQuery()
+  const isMember = user.roles.some((r) => r.name === MEMBER_ROLE)
   const [selected, setSelected] = useState<number[]>(user.roles.map((r) => r.id))
   const [error, setError] = useState<string | null>(null)
   const mutation = useUpdateUserRolesMutation(user.id)
@@ -84,16 +85,26 @@ function EditRolesModal({ user, onClose }: { user: UserResponse; onClose: () => 
         </div>
         <div className={styles.modalBody}>
           <div className={styles.roleCheckList}>
-            {roles?.map((role) => (
-              <label key={role.id} className={styles.roleCheckRow}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(role.id)}
-                  onChange={(e) => toggle(role.id, e.target.checked)}
-                />
-                {role.name}
-              </label>
-            ))}
+            {roles
+              ?.filter((role) => role.name !== MEMBER_ROLE || isMember)
+              .map((role) => {
+                // « Membre » vient de la fiche du membre : visible et figé pour un compte membre, absent sinon.
+                const locked = role.name === MEMBER_ROLE
+                return (
+                  <label key={role.id} className={styles.roleCheckRow}>
+                    <input
+                      type="checkbox"
+                      checked={locked || selected.includes(role.id)}
+                      disabled={locked}
+                      onChange={(e) => toggle(role.id, e.target.checked)}
+                    />
+                    {role.name}
+                    {locked && (
+                      <span className={ui.cellSub}> — {t('administration.users.memberRoleLocked')}</span>
+                    )}
+                  </label>
+                )
+              })}
           </div>
           {error && <span className={ui.error}>{error}</span>}
         </div>

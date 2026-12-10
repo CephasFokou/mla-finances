@@ -57,6 +57,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final EmailService emailService;
     private final AuditLogService auditLogService;
+    private final MemberAccountService memberAccountService;
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmailIgnoreCase(request.email())
@@ -128,7 +129,10 @@ public class AuthService {
      * l'appelant (même réponse dans tous les cas) ; un nouveau code n'est émis qu'après 60 secondes.
      */
     public void requestLoginCode(LoginCodeRequest request) {
-        userRepository.findByEmailIgnoreCase(request.email().trim())
+        String email = request.email().trim();
+        // Pas encore de compte : un membre dont la fiche porte cet email en a un par défaut, ouvert ici.
+        userRepository.findByEmailIgnoreCase(email)
+            .or(() -> memberAccountService.openOnFirstCode(email))
             .filter(AuthService::canUseLoginCode)
             .filter(user -> user.getLoginCodeSentAt() == null
                 || user.getLoginCodeSentAt().isBefore(Instant.now().minusSeconds(LOGIN_CODE_RESEND_SECONDS)))

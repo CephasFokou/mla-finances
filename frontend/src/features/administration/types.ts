@@ -1,5 +1,8 @@
 // Types calqués sur le contrat JSON du module Administration (UserController/RoleController).
 
+/** Rôle des comptes membre (historique seulement) : il vient de la fiche du membre, jamais coché à la main. */
+export const MEMBER_ROLE = 'MEMBRE'
+
 export type UserAccountStatus = 'PENDING_INVITATION' | 'ACTIVE' | 'SUSPENDED'
 
 export type Permission =

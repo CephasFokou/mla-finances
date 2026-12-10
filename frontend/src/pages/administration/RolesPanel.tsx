@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { useRolesQuery, useUpdateRolePermissionsMutation } from '../../features/administration/hooks'
-import type { Permission, RoleResponse } from '../../features/administration/types'
+import { MEMBER_ROLE, type Permission, type RoleResponse } from '../../features/administration/types'
 import styles from './AdministrationPage.module.scss'
 
 const PERMISSIONS: Permission[] = [
@@ -83,9 +83,12 @@ export function RolesPanel() {
               </tr>
             </thead>
             <tbody>
-              {roles.map((role) => (
-                <RoleRow key={role.id} role={role} />
-              ))}
+              {/* Le rôle Membre (historique seulement) ne reçoit jamais de permission d'équipe : pas dans la grille. */}
+              {roles
+                .filter((role) => role.name !== MEMBER_ROLE)
+                .map((role) => (
+                  <RoleRow key={role.id} role={role} />
+                ))}
             </tbody>
           </table>
         </div>

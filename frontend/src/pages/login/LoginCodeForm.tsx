@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
@@ -16,7 +16,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * Connexion par code : 1) l'adresse email, 2) le code à 6 chiffres reçu par email. Le serveur répond toujours de
  * la même façon à l'étape 1 (on ne dit jamais si un compte existe). Un nouveau code au plus toutes les 60 s.
  */
-export function LoginCodeForm({ onUsePassword }: { onUsePassword: () => void }) {
+export function LoginCodeForm({ tabs }: { tabs: ReactNode }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
@@ -78,8 +78,10 @@ export function LoginCodeForm({ onUsePassword }: { onUsePassword: () => void }) 
       >
         <div>
           <h1>{t('login.title')}</h1>
-          <p className={styles.lead}>{t('login.code.lead')}</p>
+          <p className={styles.lead}>{t('login.lead')}</p>
         </div>
+        {tabs}
+        <p className={styles.methodHint}>{t('login.code.lead')}</p>
         <label className={ui.field} htmlFor="code-email">
           {t('login.email')}
           <input
@@ -98,9 +100,6 @@ export function LoginCodeForm({ onUsePassword }: { onUsePassword: () => void }) 
           disabled={!valid || requestCode.isPending}
         >
           {t('login.code.send')}
-        </button>
-        <button type="button" className={styles.forgot} onClick={onUsePassword}>
-          {t('login.usePassword')}
         </button>
       </form>
     )

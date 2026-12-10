@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { Icon } from '../../components/ui/Icon'
 import ui from '../../components/ui/ui.module.scss'
 import { useInviteUserMutation, useRolesQuery } from '../../features/administration/hooks'
+import { MEMBER_ROLE } from '../../features/administration/types'
 import { ApiError } from '../../lib/apiClient'
 import styles from './AdministrationPage.module.scss'
 
@@ -84,17 +85,19 @@ export function UserInvitePage() {
           <div className={`${ui.field} ${ui.span2}`}>
             <span>{t('administration.users.roles')}</span>
             <div className={styles.roleChecklistGrid}>
-              {roles?.map((role) => (
-                <label key={role.id} className={ui.checkRow}>
-                  <input
-                    type="checkbox"
-                    checked={selectedRoleIds.includes(role.id)}
-                    onChange={(e) => toggleRole(role.id, e.target.checked)}
-                  />
-                  {role.name}
-                  {role.description && <span className={ui.cellSub}> — {role.description}</span>}
-                </label>
-              ))}
+              {roles
+                ?.filter((role) => role.name !== MEMBER_ROLE)
+                .map((role) => (
+                  <label key={role.id} className={ui.checkRow}>
+                    <input
+                      type="checkbox"
+                      checked={selectedRoleIds.includes(role.id)}
+                      onChange={(e) => toggleRole(role.id, e.target.checked)}
+                    />
+                    {role.name}
+                    {role.description && <span className={ui.cellSub}> — {role.description}</span>}
+                  </label>
+                ))}
             </div>
             {errors.roleIds && <span className={ui.error}>{errors.roleIds.message}</span>}
           </div>

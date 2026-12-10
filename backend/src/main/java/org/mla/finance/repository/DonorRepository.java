@@ -36,6 +36,9 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
     // on ne rapproche que sur un contact exact (email ou téléphone), jamais sur le nom seul.
     Optional<Donor> findByEmailIgnoreCase(String email);
 
+    /** Toutes les fiches qui portent cet email (connexion par code : on n'ouvre un compte que s'il n'y en a qu'une). */
+    List<Donor> findAllByEmailIgnoreCase(String email);
+
     Optional<Donor> findByPhone(String phone);
 
     /** Membres du MLA (responsables et membres) d'un statut donné : population des relances. */

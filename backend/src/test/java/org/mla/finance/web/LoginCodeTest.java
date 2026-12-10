@@ -35,8 +35,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Connexion par code à 6 chiffres reçu par email. */
-@SpringBootTest
+/** Connexion par code à 6 chiffres reçu par email. Limite de débit relevée : ces tests enchaînent les appels. */
+@SpringBootTest(properties = "app.rate-limit.auth-requests-per-minute=10000")
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @Transactional
@@ -140,6 +140,40 @@ class LoginCodeTest {
         userRepository.save(User.builder().email("code.equipe@example.test").fullName("Equipe")
             .status(UserStatus.PENDING_INVITATION).invitationToken("tok-code-equipe").build());
         request("code.equipe@example.test").andExpect(status().isNoContent());
+        verify(emailService, never()).sendLoginCodeEmail(any(), anyString(), anyLong());
+    }
+
+    private Donor memberFile(String name, String email, MemberStatus status) {
+        return donorRepository.save(Donor.builder().displayName(name).fullName(name + " Fiche").email(email)
+            .memberRole(MemberRole.MEMBRE).memberStatus(status).build());
+    }
+
+    @Test
+    void aMemberWithAnEmailHasAnAccountByDefault() throws Exception {
+        Donor donor = memberFile("Par défaut", "par.defaut@example.test", MemberStatus.ACTIVE);
+        assertThat(userRepository.findByDonorId(donor.getId())).isEmpty();
+
+        request("Par.Defaut@example.test").andExpect(status().isNoContent());
+        User opened = userRepository.findByDonorId(donor.getId()).orElseThrow();
+        assertThat(opened.getRoles()).extracting(r -> r.getName()).containsExactly("MEMBRE");
+        // Aucune invitation : seul le code part.
+        verify(emailService, never()).sendMemberInvitationEmail(any(), anyString());
+
+        verifyCode("par.defaut@example.test", sentCode(opened)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.permissions[0]").value("VIEW_OWN_HISTORY"));
+        assertThat(userRepository.findById(opened.getId()).orElseThrow().getStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+
+    @Test
+    void noDefaultAccountForAFormerMemberOrASharedEmail() throws Exception {
+        Donor gone = memberFile("Parti", "parti@example.test", MemberStatus.LEFT);
+        Donor a = memberFile("Couple A", "couple@example.test", MemberStatus.ACTIVE);
+        Donor b = memberFile("Couple B", "couple@example.test", MemberStatus.ACTIVE);
+        request("parti@example.test").andExpect(status().isNoContent());
+        request("couple@example.test").andExpect(status().isNoContent());
+        assertThat(userRepository.findByDonorId(gone.getId())).isEmpty();
+        assertThat(userRepository.findByDonorId(a.getId())).isEmpty();
+        assertThat(userRepository.findByDonorId(b.getId())).isEmpty();
         verify(emailService, never()).sendLoginCodeEmail(any(), anyString(), anyLong());
     }
 }

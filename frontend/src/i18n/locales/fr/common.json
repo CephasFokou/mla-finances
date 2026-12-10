@@ -43,10 +43,10 @@
     "audit": "Accès protégé — toute tentative est journalisée.",
     "forgotPassword": "Mot de passe oublié ?",
     "genericError": "Connexion impossible. Réessayez.",
-    "useCode": "Recevoir un code par email",
-    "usePassword": "Se connecter avec le mot de passe",
+    "useCode": "Code par email",
+    "usePassword": "Mot de passe",
     "code": {
-      "lead": "Recevez un code à 6 chiffres par email : pas besoin de mot de passe.",
+      "lead": "Saisissez votre email : vous recevrez un code à 6 chiffres. Pas besoin de mot de passe. Pour les membres, c'est l'email de votre fiche.",
       "send": "Recevoir mon code",
       "sentTo": "Si un compte existe pour {{email}}, un code vient d'y être envoyé. Il est valable 10 minutes.",
       "label": "Code reçu par email",
@@ -57,7 +57,7 @@
       "spam": "Rien reçu ? Regardez dans les courriers indésirables.",
       "invalid": "Code incorrect ou expiré. Demandez un nouveau code."
     },
-    "or": "ou"
+    "methods": "Façon de se connecter"
   },
   "dashboard": {
     "title": "Accueil {{year}}",
@@ -846,7 +846,8 @@
       "roles": "Rôles",
       "sendInvitation": "Envoyer l'invitation",
       "resetPassword": "Réinitialiser le mot de passe",
-      "resetPasswordSent": "Email envoyé"
+      "resetPasswordSent": "Email envoyé",
+      "memberRoleLocked": "vient de sa fiche membre (son historique)"
     }
   },
   "media": {
@@ -1096,20 +1097,20 @@
     },
     "searchLabel": "Chercher un nom",
     "account": {
-      "title": "Créer le compte de {{name}}",
-      "explain": "Une invitation part à {{email}}. En choisissant son mot de passe, ce membre pourra voir uniquement ses propres contributions et télécharger son relevé. Il ne voit rien d'autre du back-office.",
+      "title": "Inviter {{name}} à son espace",
+      "explain": "Ce membre peut déjà se connecter seul : sur la page de connexion, « Code par email », avec {{email}}. L'invitation lui envoie en plus un email pour le prévenir. Il ne verra que ses propres contributions et son relevé, rien d'autre du back-office.",
       "confirm": "Envoyer l'invitation",
       "sent": "Invitation envoyée à {{name}} ({{email}}).",
       "error": "Le compte n'a pas pu être créé.",
-      "create": "Créer le compte membre de {{name}}",
-      "needEmail": "{{name}} n'a pas d'email : ajoutez-le sur sa fiche pour créer son compte",
+      "create": "Inviter {{name}} à son espace membre",
+      "needEmail": "{{name}} n'a pas d'email : ajoutez-le sur sa fiche pour qu'il puisse se connecter",
       "status": {
-        "PENDING_INVITATION": "Compte membre : invitation envoyée, pas encore activé",
+        "PENDING_INVITATION": "Compte membre ouvert, pas encore connecté",
         "ACTIVE": "Compte membre actif",
         "SUSPENDED": "Compte membre suspendu"
       },
       "statusShort": {
-        "PENDING_INVITATION": "Invité",
+        "PENDING_INVITATION": "En attente",
         "ACTIVE": "Compte",
         "SUSPENDED": "Suspendu"
       }

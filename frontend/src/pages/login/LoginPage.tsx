@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -20,6 +20,39 @@ const loginSchema = z.object({
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
+type Method = 'code' | 'password'
+
+const METHOD_KEY = 'mla-login-method'
+
+function savedMethod(): Method {
+  try {
+    return window.localStorage.getItem(METHOD_KEY) === 'password' ? 'password' : 'code'
+  } catch {
+    return 'code'
+  }
+}
+
+/** Les deux façons de se connecter, côte à côte dès l'arrivée : code par email (par défaut) ou mot de passe. */
+function MethodTabs({ method, onChange }: { method: Method; onChange: (m: Method) => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className={styles.methods} role="tablist" aria-label={t('login.methods')}>
+      {(['code', 'password'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          role="tab"
+          aria-selected={method === m}
+          className={method === m ? styles.methodOn : undefined}
+          onClick={() => onChange(m)}
+        >
+          <Icon name={m === 'code' ? 'mail' : 'key'} size={15} />
+          {t(m === 'code' ? 'login.useCode' : 'login.usePassword')}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 /**
  * Écran de connexion (mise en page « split » des maquettes), gabarit pour les formulaires du reste
@@ -35,7 +68,16 @@ export function LoginPage() {
   const setSession = useAuthStore((state) => state.setSession)
   const loginMutation = useLoginMutation()
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [withCode, setWithCode] = useState(false)
+  const [method, setMethod] = useState<Method>(savedMethod)
+  const chooseMethod = (m: Method) => {
+    setMethod(m)
+    try {
+      window.localStorage.setItem(METHOD_KEY, m)
+    } catch {
+      // Navigation privée : le choix ne sera simplement pas retenu.
+    }
+  }
+  const tabs: ReactNode = <MethodTabs method={method} onChange={chooseMethod} />
   const {
     register,
     handleSubmit,
@@ -74,14 +116,15 @@ export function LoginPage() {
           <p className={styles.foot}>{t('login.restricted')}</p>
         </aside>
 
-        {withCode ? (
-          <LoginCodeForm onUsePassword={() => setWithCode(false)} />
+        {method === 'code' ? (
+          <LoginCodeForm tabs={tabs} />
         ) : (
           <form className={styles.form} onSubmit={onSubmit} noValidate>
             <div>
               <h1>{t('login.title')}</h1>
               <p className={styles.lead}>{t('login.lead')}</p>
             </div>
+            {tabs}
 
             <label className={ui.field} htmlFor="email">
               {t('login.email')}
@@ -96,7 +139,12 @@ export function LoginPage() {
             </label>
 
             <label className={ui.field} htmlFor="password">
-              {t('login.password')}
+              <span className={styles.passwordLabel}>
+                {t('login.password')}
+                <Link to="/forgot-password" className={styles.forgot}>
+                  {t('login.forgotPassword')}
+                </Link>
+              </span>
               <input
                 id="password"
                 type="password"
@@ -119,18 +167,6 @@ export function LoginPage() {
               disabled={isSubmitting}
             >
               {t('login.submit')}
-            </button>
-            <Link to="/forgot-password" className={styles.forgot}>
-              {t('login.forgotPassword')}
-            </Link>
-            <p className={styles.or}>{t('login.or')}</p>
-            <button
-              type="button"
-              className={`${ui.btn} ${ui.btnSecondary} ${styles.submit}`}
-              onClick={() => setWithCode(true)}
-            >
-              <Icon name="mail" size={16} />
-              {t('login.useCode')}
             </button>
             <p className={`${ui.hint} ${styles.audit}`}>{t('login.audit')}</p>
           </form>

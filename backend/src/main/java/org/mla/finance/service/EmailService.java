@@ -75,6 +75,8 @@ public class EmailService {
                 + "et pourrez télécharger votre relevé. Choisissez votre mot de passe pour l'activer :</p>"
                 + "<p><a href=\"" + link + "\">" + link + "</a></p>"
                 + "<p>Ce lien expire dans 7 jours.</p>"
+                + "<p>Sans mot de passe, c'est possible aussi : sur " + frontendBaseUrl + ", choisissez "
+                + "« Code par email », saisissez cette adresse et entrez le code reçu.</p>"
         );
     }
 
