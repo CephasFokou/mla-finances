@@ -64,6 +64,22 @@ public class KapsoClient {
         return post(body);
     }
 
+    /**
+     * Modèle « authentification » de Meta : le code est le seul paramètre du corps, et il est répété pour le bouton
+     * « Copier le code ».
+     */
+    public Result sendLoginCode(String to, String templateName, String code) {
+        Map<String, Object> body = base(to, "template");
+        body.put("template", Map.of(
+            "name", templateName,
+            "language", Map.of("code", properties.getLanguage()),
+            "components", List.of(
+                Map.of("type", "body", "parameters", List.of(Map.of("type", "text", "text", code))),
+                Map.of("type", "button", "sub_type", "url", "index", "0",
+                    "parameters", List.of(Map.of("type", "text", "text", code))))));
+        return post(body);
+    }
+
     /** Texte libre : seulement dans les 24 h qui suivent un message du membre. */
     public Result sendText(String to, String text) {
         Map<String, Object> body = base(to, "text");

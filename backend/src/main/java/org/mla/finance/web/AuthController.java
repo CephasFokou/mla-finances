@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
  * Endpoints publics (voir security.SecurityConfig : /api/v1/auth/** est en permitAll, /me mis à
  * part puisqu'il exige justement d'être authentifié) de l'authentification RG-18.
@@ -48,6 +50,12 @@ public class AuthController {
     }
 
     /** Toujours 204, que l'email corresponde à un compte ou non (pas d'énumération des comptes). */
+    /** Moyens de connexion par code proposés à l'écran (le numéro WhatsApp seulement si l'envoi est possible). */
+    @GetMapping("/login-options")
+    public Map<String, Boolean> loginOptions() {
+        return Map.of("whatsapp", authService.whatsAppLoginCodeAvailable());
+    }
+
     @PostMapping("/login-code")
     public ResponseEntity<Void> requestLoginCode(@Valid @RequestBody LoginCodeRequest request) {
         authService.requestLoginCode(request);

@@ -56,7 +56,11 @@
       "otherEmail": "Changer d'adresse email",
       "spam": "Rien reçu ? Regardez dans les courriers indésirables.",
       "invalid": "Code incorrect ou expiré. Demandez un nouveau code.",
-      "identifier": "Adresse email"
+      "identifier": "Adresse email",
+      "identifierWhatsApp": "Email ou numéro WhatsApp",
+      "sentToWhatsApp": "Si un compte existe pour ce numéro, un code vient d'être envoyé sur WhatsApp ({{phone}}). Il est valable 10 minutes.",
+      "labelWhatsApp": "Code reçu sur WhatsApp",
+      "otherPhone": "Changer de numéro"
     },
     "or": "ou"
   },

@@ -9,6 +9,7 @@ import org.mla.finance.domain.User;
 import org.mla.finance.domain.UserStatus;
 import org.mla.finance.exception.BusinessRuleViolationException;
 import org.mla.finance.exception.ConflictException;
+import org.mla.finance.reminder.whatsapp.WhatsAppChannel;
 import org.mla.finance.repository.DonorRepository;
 import org.mla.finance.repository.RoleRepository;
 import org.mla.finance.repository.UserRepository;
@@ -94,6 +95,30 @@ public class MemberAccountService {
         auditLogService.record("USER", saved.getId(), "OPEN_MEMBER_ACCOUNT",
             "Compte membre de « " + donor.getLabel() + " » ouvert à sa première demande de code");
         return Optional.of(saved);
+    }
+
+    /**
+     * Compte d'un membre actif retrouvé par son numéro WhatsApp (connexion par code WhatsApp). Le numéro doit désigner
+     * une seule fiche ; si le membre n'a pas encore de compte et que {@code open} est vrai, il est ouvert comme pour
+     * l'email (la fiche doit donc avoir un email, propre à elle).
+     */
+    public Optional<User> findByPhone(String phone, boolean open) {
+        if (WhatsAppChannel.normalize(phone) == null) {
+            return Optional.empty();
+        }
+        List<Donor> files = donorRepository.findByMemberRoleIsNotNullAndMemberStatus(MemberStatus.ACTIVE).stream()
+            .filter(d -> d.getPhone() != null && WhatsAppChannel.sameNumber(d.getPhone(), phone))
+            .toList();
+        if (files.size() != 1) {
+            return Optional.empty();
+        }
+        Donor donor = files.get(0);
+        Optional<User> account = userRepository.findByDonorId(donor.getId());
+        if (account.isPresent() || !open || donor.getEmail() == null || donor.getEmail().isBlank()) {
+            return account;
+        }
+        return openOnFirstCode(donor.getEmail().trim())
+            .filter(u -> u.getDonor() != null && u.getDonor().getId().equals(donor.getId()));
     }
 
     private User newMemberAccount(Donor donor, String email) {

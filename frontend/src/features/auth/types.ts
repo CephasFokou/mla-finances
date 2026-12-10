@@ -27,7 +27,16 @@ export interface ResetPasswordInput {
   password: string
 }
 
+/** Email ou numéro WhatsApp : le code part là où il a été saisi. */
+export interface LoginCodeInput {
+  identifier: string
+}
+
+export interface LoginOptions {
+  whatsapp: boolean
+}
+
 export interface LoginCodeVerifyInput {
-  email: string
+  identifier: string
   code: string
 }

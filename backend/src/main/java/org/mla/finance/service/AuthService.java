@@ -6,6 +6,9 @@ import org.mla.finance.domain.User;
 import org.mla.finance.domain.UserStatus;
 import org.mla.finance.exception.AuthenticationFailedException;
 import org.mla.finance.exception.ConflictException;
+import org.mla.finance.reminder.whatsapp.KapsoClient;
+import org.mla.finance.reminder.whatsapp.KapsoProperties;
+import org.mla.finance.reminder.whatsapp.WhatsAppChannel;
 import org.mla.finance.repository.UserRepository;
 import org.mla.finance.web.dto.ActivateAccountRequest;
 import org.mla.finance.web.dto.AuthResponse;
@@ -15,6 +18,8 @@ import org.mla.finance.web.dto.LoginCodeRequest;
 import org.mla.finance.web.dto.LoginCodeVerifyRequest;
 import org.mla.finance.web.dto.LoginRequest;
 import org.mla.finance.web.dto.ResetPasswordRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -39,6 +45,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     /** Volontairement plus court que les 7 jours de l'invitation initiale : un lien de réinitialisation
      *  circule par email à un instant précis, une invitation doit rester valable le temps que l'invité
@@ -58,6 +66,8 @@ public class AuthService {
     private final EmailService emailService;
     private final AuditLogService auditLogService;
     private final MemberAccountService memberAccountService;
+    private final KapsoClient kapsoClient;
+    private final KapsoProperties kapsoProperties;
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmailIgnoreCase(request.email())
@@ -124,15 +134,23 @@ public class AuthService {
     }
 
     /**
-     * Envoie un code de connexion à 6 chiffres. Comptes concernés : tout compte actif, et un compte membre encore en
-     * attente d'invitation (le code prouve l'accès à l'email, comme le lien d'invitation). Rien n'est dit à
-     * l'appelant (même réponse dans tous les cas) ; un nouveau code n'est émis qu'après 60 secondes.
+     * Envoie un code de connexion à 6 chiffres, par email ou par WhatsApp selon ce qui a été saisi. Comptes
+     * concernés : tout compte actif, et un compte membre encore en attente d'invitation (le code prouve l'accès à
+     * l'email ou au WhatsApp, comme le lien d'invitation). Par WhatsApp : seulement les membres actifs, retrouvés par
+     * le numéro de leur fiche. Rien n'est dit à l'appelant (même réponse dans tous les cas) ; un nouveau code n'est
+     * émis qu'après 60 secondes.
      */
     public void requestLoginCode(LoginCodeRequest request) {
-        String email = request.email().trim();
-        // Pas encore de compte : un membre dont la fiche porte cet email en a un par défaut, ouvert ici.
-        userRepository.findByEmailIgnoreCase(email)
-            .or(() -> memberAccountService.openOnFirstCode(email))
+        String identifier = request.value();
+        boolean byWhatsApp = isPhone(identifier);
+        if (byWhatsApp && !kapsoProperties.isLoginCodeReady()) {
+            return;
+        }
+        // Pas encore de compte : un membre dont la fiche porte cet email (ou ce numéro) en a un par défaut, ouvert ici.
+        Optional<User> account = byWhatsApp
+            ? memberAccountService.findByPhone(identifier, true)
+            : userRepository.findByEmailIgnoreCase(identifier).or(() -> memberAccountService.openOnFirstCode(identifier));
+        account
             .filter(AuthService::canUseLoginCode)
             .filter(user -> user.getLoginCodeSentAt() == null
                 || user.getLoginCodeSentAt().isBefore(Instant.now().minusSeconds(LOGIN_CODE_RESEND_SECONDS)))
@@ -142,15 +160,49 @@ public class AuthService {
                 user.setLoginCodeExpiresAt(Instant.now().plus(LOGIN_CODE_VALIDITY_MINUTES, ChronoUnit.MINUTES));
                 user.setLoginCodeSentAt(Instant.now());
                 user.setLoginCodeAttempts(0);
-                emailService.sendLoginCodeEmail(user, code, LOGIN_CODE_VALIDITY_MINUTES);
-                auditLogService.record("USER", user.getId(), "LOGIN_CODE_SENT", "Code de connexion envoyé à " + user.getFullName());
+                if (byWhatsApp) {
+                    sendByWhatsApp(user, code);
+                } else {
+                    emailService.sendLoginCodeEmail(user, code, LOGIN_CODE_VALIDITY_MINUTES);
+                    auditLogService.record("USER", user.getId(), "LOGIN_CODE_SENT", "Code de connexion envoyé à " + user.getFullName());
+                }
             });
+    }
+
+    private void sendByWhatsApp(User user, String code) {
+        String to = WhatsAppChannel.normalize(user.getDonor().getPhone());
+        KapsoClient.Result result = kapsoClient.sendLoginCode(to, kapsoProperties.getTemplateLoginCode(), code);
+        if (result.sent()) {
+            auditLogService.record("USER", user.getId(), "LOGIN_CODE_SENT",
+                "Code de connexion envoyé par WhatsApp à " + user.getFullName());
+        } else {
+            // Rien n'est parti : le membre peut redemander tout de suite.
+            user.setLoginCodeSentAt(null);
+            log.warn("Code de connexion WhatsApp non envoyé (compte {}) : {}", user.getId(), result.error());
+        }
+    }
+
+    /** Pas d'arobase : c'est un numéro WhatsApp. */
+    private static boolean isPhone(String identifier) {
+        return !identifier.contains("@");
+    }
+
+    /** L'écran de connexion propose le numéro WhatsApp seulement quand l'envoi du code est possible. */
+    @Transactional(readOnly = true)
+    public boolean whatsAppLoginCodeAvailable() {
+        return kapsoProperties.isLoginCodeReady();
+    }
+
+    private Optional<User> accountForCode(String identifier) {
+        return isPhone(identifier)
+            ? memberAccountService.findByPhone(identifier, false)
+            : userRepository.findByEmailIgnoreCase(identifier);
     }
 
     /** Connexion avec le code : usage unique, 5 essais au plus, puis il faut en redemander un. */
     @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public AuthResponse verifyLoginCode(LoginCodeVerifyRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(request.email().trim())
+        User user = accountForCode(request.value())
             .filter(AuthService::canUseLoginCode)
             .orElseThrow(() -> new AuthenticationFailedException(LOGIN_CODE_INVALID));
         if (user.getLoginCodeHash() == null || user.getLoginCodeExpiresAt() == null
@@ -167,7 +219,7 @@ public class AuthService {
         user.setLoginCodeExpiresAt(null);
         user.setLoginCodeAttempts(0);
         if (user.getStatus() == UserStatus.PENDING_INVITATION) {
-            // Membre invité : le code reçu sur son email vaut activation (il pourra choisir un mot de passe plus tard).
+            // Membre invité : le code reçu sur son email ou son WhatsApp vaut activation (il pourra choisir un mot de passe plus tard).
             user.setStatus(UserStatus.ACTIVE);
             user.setInvitationToken(null);
             user.setInvitationExpiresAt(null);

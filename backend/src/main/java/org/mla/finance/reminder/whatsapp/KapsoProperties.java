@@ -26,11 +26,18 @@ public class KapsoProperties {
     private String templateMonthly = "mla_finance_relance_contribution";
     private String templateProject = "mla_finance_relance_collecte";
     private String templatePromise = "mla_finance_rappel_promesse";
+    /** Modèle « authentification » du code de connexion ; vide tant que Meta ne l'a pas approuvé (code par email seul). */
+    private String templateLoginCode;
     private int connectTimeoutMs = 5000;
     private int readTimeoutMs = 10000;
 
     public boolean isReady() {
         return enabled && notBlank(apiKey) && notBlank(phoneNumberId);
+    }
+
+    /** Connexion par code WhatsApp possible : Kapso prêt et modèle de code approuvé renseigné. */
+    public boolean isLoginCodeReady() {
+        return isReady() && notBlank(templateLoginCode);
     }
 
     private static boolean notBlank(String s) {
